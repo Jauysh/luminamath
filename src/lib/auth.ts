@@ -247,3 +247,43 @@ export function getClientIp(req: NextRequest): string {
   }
   return req.headers.get('x-real-ip') || 'unknown';
 }
+
+const TRUSTED_SITE_ORIGINS = new Set([
+  'https://luminamath.orizont.md',
+  'https://luminamath-md-u5vyr5k5bq-ew.a.run.app',
+  ...(process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:3000', 'http://localhost:8080']
+    : []),
+]);
+
+/**
+ * Returns a strictly validated origin URL for outgoing emails and QR verification links,
+ * preventing untrusted `Origin` header injection / phishing links.
+ */
+export function getTrustedSiteOrigin(req?: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  if (configured) return configured;
+
+  const reqOrigin = req?.headers.get('origin')?.trim().replace(/\/+$/, '');
+  if (reqOrigin && TRUSTED_SITE_ORIGINS.has(reqOrigin)) {
+    return reqOrigin;
+  }
+
+  return 'https://luminamath.orizont.md';
+}
+
+/**
+ * Per-(IP + studentCode) lockout (10 wrong PINs / 15m) + high global cap (120 / 15m)
+ * so a prankster on another IP cannot lock out the real parent/student.
+ */
+export function isStudentPinLocked(ip: string, studentCode: string): boolean {
+  return (
+    isRateLimitExceeded(`pin_fail:${ip}:${studentCode}`, 10) ||
+    isRateLimitExceeded(`pin_fail_global:${studentCode}`, 120)
+  );
+}
+
+export function recordStudentPinFailure(ip: string, studentCode: string): void {
+  checkRateLimit(`pin_fail:${ip}:${studentCode}`, 10, 15 * 60);
+  checkRateLimit(`pin_fail_global:${studentCode}`, 120, 15 * 60);
+}

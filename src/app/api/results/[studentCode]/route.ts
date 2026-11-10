@@ -3,7 +3,8 @@ import {
   checkRateLimit,
   getAdminSessionFromRequest,
   getClientIp,
-  isRateLimitExceeded,
+  isStudentPinLocked,
+  recordStudentPinFailure,
   timingSafePinMatch,
 } from '@/lib/auth';
 import {
@@ -25,7 +26,7 @@ export async function GET(
 
   // School-wide NAT allowance (600 checks / 10 min per IP) + strict per-student failed PIN lockout (max 15 wrong PINs / 15 min)
   const ipLimit = checkRateLimit(`results_ip:${ip}`, 600, 10 * 60);
-  if (!ipLimit.allowed || isRateLimitExceeded(`pin_fail:${code}`, 15)) {
+  if (!ipLimit.allowed || isStudentPinLocked(ip, code)) {
     return NextResponse.json(
       {
         error:
@@ -47,7 +48,7 @@ export async function GET(
 
     const student = await getStudentByCode(code);
     if (!student) {
-      checkRateLimit(`pin_fail:${code}`, 15, 15 * 60);
+      recordStudentPinFailure(ip, code);
       return NextResponse.json(
         {
           error:
@@ -69,7 +70,7 @@ export async function GET(
     }
 
     if (!authorized) {
-      checkRateLimit(`pin_fail:${code}`, 15, 15 * 60);
+      recordStudentPinFailure(ip, code);
       return NextResponse.json(
         {
           error:

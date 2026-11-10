@@ -52,13 +52,22 @@ export async function GET(req: NextRequest) {
     const search = req.nextUrl.searchParams.get('search') || undefined;
     const format = req.nextUrl.searchParams.get('format');
 
-    const [students, allStudents, branches] = await Promise.all([
-      getAllStudents({ branchCode, schoolCode, grade, language, search }),
-      getAllStudents(),
-      getBranches(true),
-    ]);
+    const hasFilters = Boolean(
+      branchCode !== undefined ||
+        schoolCode !== undefined ||
+        grade !== undefined ||
+        language ||
+        search
+    );
 
     if (format === 'csv') {
+      const students = await getAllStudents({
+        branchCode,
+        schoolCode,
+        grade,
+        language,
+        search,
+      });
       const bom = '\uFEFF';
       const header = [
         'STUDENT_ID',
@@ -116,6 +125,15 @@ export async function GET(req: NextRequest) {
         },
       });
     }
+
+    const [allStudents, branches, filteredStudents] = await Promise.all([
+      getAllStudents(),
+      getBranches(true),
+      hasFilters
+        ? getAllStudents({ branchCode, schoolCode, grade, language, search })
+        : Promise.resolve(null),
+    ]);
+    const students = filteredStudents ?? allStudents;
 
     return NextResponse.json({
       students,
@@ -303,18 +321,21 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        const student = await registerStudent({
-          firstName,
-          lastName,
-          grade,
-          school,
-          schoolCode: validSchoolCode,
-          teacherName,
-          examLanguage,
-          branchId: matchedBranch.id,
-          email,
-          phone,
-        });
+        const student = await registerStudent(
+          {
+            firstName,
+            lastName,
+            grade,
+            school,
+            schoolCode: validSchoolCode,
+            teacherName,
+            examLanguage,
+            branchId: matchedBranch.id,
+            email,
+            phone,
+          },
+          { allowEmailOverride: true }
+        );
         imported.push(student);
       } catch (e) {
         errors.push(`Rândul #${i + 1} (${firstName} ${lastName}): ${(e as Error).message}`);

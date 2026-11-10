@@ -51,6 +51,18 @@ interface RegisteredStudent {
   phone: string;
 }
 
+interface AlreadyRegisteredInfo {
+  student_code: string;
+  first_name: string;
+  last_name: string;
+  grade: number;
+  school: string;
+  exam_language: 'RO' | 'RU' | 'EN';
+  branch_name_ro: string;
+  branch_name_ru: string;
+  branch_name_en: string;
+}
+
 export default function RegisterPage() {
   const { locale, t, settings, branches, isRegistrationOpen } = useLanguage();
 
@@ -67,6 +79,8 @@ export default function RegisterPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [alreadyRegistered, setAlreadyRegistered] =
+    useState<AlreadyRegisteredInfo | null>(null);
   const [registered, setRegistered] = useState<RegisteredStudent | null>(null);
 
   useEffect(() => {
@@ -127,6 +141,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setAlreadyRegistered(null);
 
     const resolvedSchoolName = selectedSchoolOption.isOther
       ? customSchool.trim()
@@ -158,7 +173,10 @@ export default function RegisterPage() {
       });
 
       const data = await res.json();
-      if (!res.ok) {
+      if (res.status === 409 && data.alreadyRegistered && data.existing) {
+        setAlreadyRegistered(data.existing);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (!res.ok) {
         setError(data.error || 'Registration error');
       } else {
         setRegistered(data.student);
@@ -173,6 +191,8 @@ export default function RegisterPage() {
 
   const resetForm = () => {
     setRegistered(null);
+    setAlreadyRegistered(null);
+    setError(null);
     setFirstName('');
     setLastName('');
     setSchoolCode(1);
@@ -542,6 +562,58 @@ export default function RegisterPage() {
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+          {alreadyRegistered && (
+            <div className="p-5 sm:p-6 rounded-2xl bg-indigo-50/90 border-2 border-indigo-300 text-slate-900 space-y-3">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="w-6 h-6 text-indigo-700 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h3 className="text-base sm:text-lg font-extrabold text-indigo-950">
+                    {locale === 'RU'
+                      ? 'Этот ученик уже зарегистрирован на олимпиаду!'
+                      : locale === 'EN'
+                      ? 'This student is already registered for the competition!'
+                      : 'Acest elev este deja înregistrat la concurs!'}
+                  </h3>
+                  <p className="text-sm font-bold text-slate-800">
+                    {alreadyRegistered.first_name} {alreadyRegistered.last_name} •{' '}
+                    <span className="font-mono px-2 py-0.5 rounded bg-indigo-700 text-white">
+                      ID: {alreadyRegistered.student_code}
+                    </span>{' '}
+                    • {t.register.gradeLabel} {alreadyRegistered.grade} (
+                    {alreadyRegistered.exam_language}) •{' '}
+                    {locale === 'RU'
+                      ? alreadyRegistered.branch_name_ru || alreadyRegistered.branch_name_ro
+                      : locale === 'EN'
+                      ? alreadyRegistered.branch_name_en || alreadyRegistered.branch_name_ro
+                      : alreadyRegistered.branch_name_ro}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pt-1">
+                    {locale === 'RU'
+                      ? `Повторная регистрация не требуется — первичные данные сохранены. Пропуск и PIN-код отправлены на email, указанный при первой регистрации. Для восстановления PIN по тому же email перейдите в раздел «Результаты», а для изменения данных напишите на ${settings.contact_email}.`
+                      : locale === 'EN'
+                      ? `No duplicate registration is needed — the original registration is preserved. The Exam Pass and PIN were sent to the email used during initial registration. You can resend the PIN via the Results page, or contact ${settings.contact_email} if updates are needed.`
+                      : `Nu este necesară o nouă înscriere — datele inițiale sunt păstrate în siguranță. Permisul de acces și codul PIN au fost trimise pe adresa de email de la prima înregistrare. Puteți recupera PIN-ul în secțiunea „Rezultate” sau scrie la ${settings.contact_email} pentru modificări.`}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition-all"
+                >
+                  {t.register.registerAnotherBtn}
+                </button>
+                <Link
+                  href="/results"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-bold transition-all"
+                >
+                  {t.register.checkResultsNowBtn}
+                </Link>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
               {error}

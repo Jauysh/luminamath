@@ -38,7 +38,7 @@ declare global {
   var __luminaSmtpPool:
     | {
         key: string;
-        transporter: nodemailer.Transporter;
+        transporter: ReturnType<typeof nodemailer.createTransport>;
         from: string;
         user: string;
       }
@@ -67,6 +67,9 @@ async function createConfiguredTransporter() {
     pool: true,
     maxConnections: 3,
     maxMessages: 100,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
     host,
     port,
     secure: port === 465,

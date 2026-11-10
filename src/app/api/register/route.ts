@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp, sanitizePlainText } from '@/lib/auth';
 import {
+  checkRateLimit,
+  getClientIp,
+  getTrustedSiteOrigin,
+  sanitizePlainText,
+} from '@/lib/auth';
+import {
+  DuplicateStudentConflictError,
   getSiteSettings,
   isRegistrationCurrentlyOpen,
   markStudentEmailStatus,
@@ -122,10 +128,7 @@ export async function POST(req: NextRequest) {
         ? student.branch_name_en || student.branch_name_ro
         : student.branch_name_ro;
 
-    const origin =
-      req.headers.get('origin') ||
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      'https://luminamath.orizont.md';
+    const origin = getTrustedSiteOrigin(req);
 
     const emailResult = await sendRegistrationEmail({
       to: student.email,
@@ -154,6 +157,19 @@ export async function POST(req: NextRequest) {
       emailMode: emailResult.mode,
     });
   } catch (error) {
+    if (error instanceof DuplicateStudentConflictError) {
+      return NextResponse.json(
+        {
+          alreadyRegistered: true,
+          existing: error.existing,
+          error:
+            `Acest elev este deja înregistrat (ID: ${error.existing.student_code}). / ` +
+            `Этот ученик уже зарегистрирован (ID: ${error.existing.student_code}). / ` +
+            `This student is already registered (ID: ${error.existing.student_code}).`,
+        },
+        { status: 409 }
+      );
+    }
     console.error('[POST /api/register] Error:', error);
     return NextResponse.json(
       { error: (error as Error).message || 'Registration failed' },

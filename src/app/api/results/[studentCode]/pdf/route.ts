@@ -3,7 +3,8 @@ import {
   checkRateLimit,
   getAdminSessionFromRequest,
   getClientIp,
-  isRateLimitExceeded,
+  isStudentPinLocked,
+  recordStudentPinFailure,
   timingSafePinMatch,
 } from '@/lib/auth';
 import {
@@ -24,7 +25,7 @@ export async function GET(
     const pin = (req.nextUrl.searchParams.get('pin') || '').trim();
 
     const ipLimit = checkRateLimit(`pdf_ip:${ip}`, 600, 10 * 60);
-    if (!ipLimit.allowed || isRateLimitExceeded(`pin_fail:${code}`, 15)) {
+    if (!ipLimit.allowed || isStudentPinLocked(ip, code)) {
       return NextResponse.json(
         { error: 'Prea multe încercări. Vă rugăm să așteptați câteva minute.' },
         { status: 429 }
@@ -33,7 +34,7 @@ export async function GET(
 
     const student = await getStudentByCode(code);
     if (!student) {
-      checkRateLimit(`pin_fail:${code}`, 15, 15 * 60);
+      recordStudentPinFailure(ip, code);
       return NextResponse.json({ error: 'Student not found' }, { status: 404 });
     }
 
@@ -49,7 +50,7 @@ export async function GET(
     }
 
     if (!authorized) {
-      checkRateLimit(`pin_fail:${code}`, 15, 15 * 60);
+      recordStudentPinFailure(ip, code);
       return NextResponse.json(
         { error: 'Acces neautorizat: Parola (PIN) este necesară pentru a vizualiza PDF-ul.' },
         { status: 401 }

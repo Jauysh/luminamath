@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSessionFromRequest } from '@/lib/auth';
+import { getAdminSessionFromRequest, getTrustedSiteOrigin } from '@/lib/auth';
 import {
   getAllStudents,
   getEmailConfig,
@@ -121,10 +121,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const origin =
-      req.headers.get('origin') ||
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      'https://luminamath.orizont.md';
+    const origin = getTrustedSiteOrigin(req);
 
     // 1. Send / Resend Registration Confirmation Email (with 6-digit ID) to 1 student
     if (action === 'send_registration') {

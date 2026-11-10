@@ -4,6 +4,35 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['pg', 'nodemailer', 'jszip'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/register.',
+        destination: '/register',
+        permanent: true,
+      },
+      {
+        source: '/results.',
+        destination: '/results',
+        permanent: true,
+      },
+      {
+        source: '/favicon.ico',
+        destination: '/favicon.svg',
+        permanent: true,
+      },
+      {
+        source: '/apple-touch-icon.png',
+        destination: '/logos/luminamath-logo.png',
+        permanent: true,
+      },
+      {
+        source: '/apple-touch-icon-precomposed.png',
+        destination: '/logos/luminamath-logo.png',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

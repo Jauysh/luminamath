@@ -1057,7 +1057,32 @@ export async function createOrUpdateBranch(input: {
   return newBranch;
 }
 
-export async function registerStudent(input: CreateStudentInput): Promise<StudentRecord> {
+export interface AlreadyRegisteredPublicInfo {
+  student_code: string;
+  first_name: string;
+  last_name: string;
+  grade: number;
+  school: string;
+  exam_language: 'RO' | 'RU' | 'EN';
+  branch_name_ro: string;
+  branch_name_ru: string;
+  branch_name_en: string;
+}
+
+export class DuplicateStudentConflictError extends Error {
+  public readonly existing: AlreadyRegisteredPublicInfo;
+
+  constructor(existing: AlreadyRegisteredPublicInfo) {
+    super(`Student ${existing.first_name} ${existing.last_name} is already registered (${existing.student_code})`);
+    this.name = 'DuplicateStudentConflictError';
+    this.existing = existing;
+  }
+}
+
+export async function registerStudent(
+  input: CreateStudentInput,
+  options?: { allowEmailOverride?: boolean }
+): Promise<StudentRecord> {
   const pool = getPgPool();
   if (pool && (await ensurePgInitialized(pool))) {
     const client = await pool.connect();
@@ -1089,6 +1114,31 @@ export async function registerStudent(input: CreateStudentInput): Promise<Studen
 
       if ((dupRes.rowCount || 0) > 0) {
         const existingStudent = dupRes.rows[0];
+        const sameEmail =
+          String(existingStudent.email || '')
+            .trim()
+            .toLowerCase() === input.email.trim().toLowerCase();
+
+        if (!sameEmail && !options?.allowEmailOverride) {
+          const existingBranchRes = await client.query(
+            'SELECT * FROM branches WHERE id = $1 OR code = $2 LIMIT 1',
+            [existingStudent.branch_id, existingStudent.branch_code]
+          );
+          const eb: BranchRecord = existingBranchRes.rows[0] || branch;
+          await client.query('ROLLBACK');
+          throw new DuplicateStudentConflictError({
+            student_code: existingStudent.student_code,
+            first_name: existingStudent.first_name,
+            last_name: existingStudent.last_name,
+            grade: Number(existingStudent.grade),
+            school: existingStudent.school,
+            exam_language: existingStudent.exam_language,
+            branch_name_ro: eb.name_ro,
+            branch_name_ru: eb.name_ru,
+            branch_name_en: eb.name_en,
+          });
+        }
+
         const updRes = await client.query(
           `UPDATE students
            SET school = $1,
@@ -1214,8 +1264,28 @@ export async function registerStudent(input: CreateStudentInput): Promise<Studen
       (s.school_code || 8) === schoolCode
   );
   if (existingLocalIdx >= 0) {
+    const existingLocal = store.students[existingLocalIdx];
+    const sameEmail =
+      String(existingLocal.email || '')
+        .trim()
+        .toLowerCase() === input.email.trim().toLowerCase();
+
+    if (!sameEmail && !options?.allowEmailOverride) {
+      throw new DuplicateStudentConflictError({
+        student_code: existingLocal.student_code,
+        first_name: existingLocal.first_name,
+        last_name: existingLocal.last_name,
+        grade: Number(existingLocal.grade),
+        school: existingLocal.school,
+        exam_language: existingLocal.exam_language,
+        branch_name_ro: existingLocal.branch_name_ro || branch.name_ro,
+        branch_name_ru: existingLocal.branch_name_ru || branch.name_ru,
+        branch_name_en: existingLocal.branch_name_en || branch.name_en,
+      });
+    }
+
     store.students[existingLocalIdx] = {
-      ...store.students[existingLocalIdx],
+      ...existingLocal,
       school: input.school.trim(),
       teacher_name: input.teacherName.trim(),
       exam_language: input.examLanguage,

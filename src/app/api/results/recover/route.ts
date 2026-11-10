@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/auth';
+import { checkRateLimit, getClientIp, getTrustedSiteOrigin } from '@/lib/auth';
 import {
   getSiteSettings,
   getStudentsByEmail,
@@ -61,10 +61,7 @@ export async function POST(req: NextRequest) {
     }
 
     const settings = await getSiteSettings();
-    const origin =
-      req.headers.get('origin') ||
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      'https://luminamath.orizont.md';
+    const origin = getTrustedSiteOrigin(req);
 
     let sentCount = 0;
     for (const student of students) {

@@ -3,8 +3,9 @@
 /.pnp
 .pnp.js
 
-# local data fallback
+# local data fallback & database backups
 /.data
+/backups
 
 # next.js
 /.next/
