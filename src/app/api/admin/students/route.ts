@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import JSZip from 'jszip';
 import { getAdminSessionFromRequest, sanitizePlainText } from '@/lib/auth';
 import {
   deleteAllStudents,
@@ -33,6 +34,188 @@ async function isAuthorizedSuperAdmin(req: NextRequest): Promise<boolean> {
   return false;
 }
 
+const EXPORT_HEADERS = [
+  'STUDENT_ID',
+  'ACCESS_PIN',
+  'FIRST_NAME',
+  'LAST_NAME',
+  'GRADE',
+  'EXAM_LANGUAGE',
+  'BRANCH_CODE',
+  'BRANCH_NAME',
+  'SCHOOL_CODE',
+  'SCHOOL',
+  'TEACHER_NAME',
+  'EMAIL',
+  'PHONE',
+  'HAS_RESULT_PDF',
+  'REGISTERED_AT',
+];
+
+function sanitizeSpreadsheetCell(val: unknown): string {
+  let str = String(val ?? '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim();
+  if (/^[=@]/.test(str) || (/^[+\-]/.test(str) && !/^[+\-][\d\s()\-]+$/.test(str))) {
+    str = `'${str}`;
+  }
+  return str;
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function colLetter(colIdx: number): string {
+  let n = colIdx + 1;
+  let res = '';
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    res = String.fromCharCode(65 + rem) + res;
+    n = Math.floor((n - 1) / 26);
+  }
+  return res;
+}
+
+async function buildStudentsXlsxBuffer(students: StudentRecord[]): Promise<Buffer> {
+  const zip = new JSZip();
+
+  zip.file(
+    '[Content_Types].xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`
+  );
+
+  zip.file(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+  );
+
+  zip.file(
+    'xl/workbook.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="LuminaMath Students" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`
+  );
+
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+  );
+
+  zip.file(
+    'xl/styles.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="2">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+  </fills>
+  <borders count="1">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+  </cellXfs>
+</styleSheet>`
+  );
+
+  const widths = [14, 12, 18, 18, 8, 14, 12, 32, 12, 38, 26, 28, 18, 14, 24];
+  const colsXml = widths
+    .map((w, idx) => `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`)
+    .join('');
+
+  const headerCells = EXPORT_HEADERS.map(
+    (h, idx) =>
+      `<c r="${colLetter(idx)}1" s="1" t="inlineStr"><is><t>${escapeXml(h)}</t></is></c>`
+  ).join('');
+
+  const xmlRows: string[] = [`<row r="1">${headerCells}</row>`];
+
+  for (let i = 0; i < students.length; i++) {
+    const s = students[i];
+    const rowNum = i + 2;
+    const regDate =
+      (s.created_at as unknown) instanceof Date
+        ? ((s.created_at as unknown) as Date).toISOString()
+        : String(s.created_at ?? '');
+
+    const cells: Array<{ val: string | number; numeric?: boolean }> = [
+      { val: sanitizeSpreadsheetCell(s.student_code) },
+      { val: sanitizeSpreadsheetCell(s.access_pin) },
+      { val: sanitizeSpreadsheetCell(s.first_name) },
+      { val: sanitizeSpreadsheetCell(s.last_name) },
+      { val: Number(s.grade) || 0, numeric: true },
+      { val: sanitizeSpreadsheetCell(s.exam_language) },
+      { val: Number(s.branch_code) || 0, numeric: true },
+      { val: sanitizeSpreadsheetCell(s.branch_name_ro || '') },
+      { val: String(s.school_code || 8).padStart(2, '0') },
+      { val: sanitizeSpreadsheetCell(s.school) },
+      { val: sanitizeSpreadsheetCell(s.teacher_name) },
+      { val: sanitizeSpreadsheetCell(s.email) },
+      { val: sanitizeSpreadsheetCell(s.phone) },
+      { val: s.has_result_pdf ? 'YES' : 'NO' },
+      { val: sanitizeSpreadsheetCell(regDate) },
+    ];
+
+    const rowCells = cells
+      .map((cell, cIdx) => {
+        const ref = `${colLetter(cIdx)}${rowNum}`;
+        if (cell.numeric) {
+          return `<c r="${ref}" s="2" t="n"><v>${cell.val}</v></c>`;
+        }
+        return `<c r="${ref}" s="0" t="inlineStr"><is><t xml:space="preserve">${escapeXml(
+          String(cell.val)
+        )}</t></is></c>`;
+      })
+      .join('');
+
+    xmlRows.push(`<row r="${rowNum}">${rowCells}</row>`);
+  }
+
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>${colsXml}</cols>
+  <sheetData>${xmlRows.join('')}</sheetData>
+</worksheet>`
+  );
+
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 export async function GET(req: NextRequest) {
   if (!(await isAuthorized(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -60,7 +243,7 @@ export async function GET(req: NextRequest) {
         search
     );
 
-    if (format === 'csv') {
+    if (format === 'xlsx' || format === 'csv') {
       const students = await getAllStudents({
         branchCode,
         schoolCode,
@@ -68,32 +251,33 @@ export async function GET(req: NextRequest) {
         language,
         search,
       });
+
+      const suffixParts: string[] = [];
+      if (branchCode !== undefined) suffixParts.push(`Branch_${branchCode}`);
+      if (schoolCode !== undefined) suffixParts.push(`School_${String(schoolCode).padStart(2, '0')}`);
+      if (grade !== undefined) suffixParts.push(`Grade_${grade}`);
+      if (language) suffixParts.push(language);
+      const fileSuffix = suffixParts.length > 0 ? `_${suffixParts.join('_')}` : '_ALL';
+
+      if (format === 'xlsx') {
+        const xlsxBuffer = await buildStudentsXlsxBuffer(students);
+        return new NextResponse(new Uint8Array(xlsxBuffer), {
+          status: 200,
+          headers: {
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': `attachment; filename="LuminaMath_Students${fileSuffix}_${students.length}.xlsx"`,
+            'Cache-Control': 'private, no-store',
+          },
+        });
+      }
+
       const bom = '\uFEFF';
-      const header = [
-        'STUDENT_ID',
-        'ACCESS_PIN',
-        'FIRST_NAME',
-        'LAST_NAME',
-        'GRADE',
-        'EXAM_LANGUAGE',
-        'BRANCH_CODE',
-        'BRANCH_NAME',
-        'SCHOOL_CODE',
-        'SCHOOL',
-        'TEACHER_NAME',
-        'EMAIL',
-        'PHONE',
-        'HAS_RESULT_PDF',
-        'REGISTERED_AT',
-      ].join(',');
+      const header = EXPORT_HEADERS.join(',');
 
       const escapeCsv = (val: unknown) => {
-        let str = String(val ?? '').replace(/"/g, '""');
-        // Prevent CSV / Excel Formula Injection (DDE) while keeping valid phone numbers like +373...
-        if (/^[=@\t\r]/.test(str) || (/^[+\-]/.test(str) && !/^[+\-][\d\s()\-]+$/.test(str))) {
-          str = `'${str}`;
-        }
-        return `"${str}"`;
+        const clean = sanitizeSpreadsheetCell(val).replace(/"/g, '""');
+        return `"${clean}"`;
       };
 
       const rows = students.map((s) =>
@@ -112,7 +296,11 @@ export async function GET(req: NextRequest) {
           escapeCsv(s.email),
           escapeCsv(s.phone),
           escapeCsv(s.has_result_pdf ? 'YES' : 'NO'),
-          escapeCsv(s.created_at),
+          escapeCsv(
+            (s.created_at as unknown) instanceof Date
+              ? ((s.created_at as unknown) as Date).toISOString()
+              : s.created_at
+          ),
         ].join(',')
       );
 
@@ -121,7 +309,8 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="LuminaMath_Students_OMR_Export.csv"',
+          'Content-Disposition': `attachment; filename="LuminaMath_Students_OMR${fileSuffix}_${students.length}.csv"`,
+          'Cache-Control': 'private, no-store',
         },
       });
     }
@@ -135,16 +324,21 @@ export async function GET(req: NextRequest) {
     ]);
     const students = filteredStudents ?? allStudents;
 
-    return NextResponse.json({
-      students,
-      allStudents,
-      branches,
-      stats: {
-        totalStudents: allStudents.length,
-        withPdf: allStudents.filter((s) => s.has_result_pdf).length,
-        withoutPdf: allStudents.filter((s) => !s.has_result_pdf).length,
+    return NextResponse.json(
+      {
+        students,
+        allStudents,
+        branches,
+        stats: {
+          totalStudents: allStudents.length,
+          withPdf: allStudents.filter((s) => s.has_result_pdf).length,
+          withoutPdf: allStudents.filter((s) => !s.has_result_pdf).length,
+        },
       },
-    });
+      {
+        headers: { 'Cache-Control': 'private, no-store' },
+      }
+    );
   } catch (error) {
     console.error('[GET /api/admin/students] Error:', error);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });

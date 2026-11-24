@@ -524,7 +524,9 @@ export default function AdminPage() {
       if (filterLang) params.set('language', filterLang);
       if (searchQuery) params.set('search', searchQuery);
 
-      const studentsRes = await fetch(`/api/admin/students?${params.toString()}`);
+      const studentsRes = await fetch(`/api/admin/students?${params.toString()}`, {
+        cache: 'no-store',
+      });
 
       if (studentsRes.status === 401) {
         setAuthenticated(false);
@@ -575,6 +577,54 @@ export default function AdminPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, filterBranch, filterSchool, filterGrade, filterLang, isSuperAdmin]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    const tId = setTimeout(() => {
+      fetchAdminData();
+    }, 250);
+    return () => clearTimeout(tId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
+
+  const hasOverviewFilters = Boolean(
+    filterBranch || filterSchool || filterGrade || filterLang || searchQuery.trim()
+  );
+
+  const clearOverviewFilters = () => {
+    setFilterBranch('');
+    setFilterSchool('');
+    setFilterGrade('');
+    setFilterLang('');
+    setSearchQuery('');
+  };
+
+  const buildExportUrl = (fmt: 'xlsx' | 'csv') => {
+    const p = new URLSearchParams({ format: fmt });
+    if (activeTab === 'stats') {
+      if (statsBranchFilter !== 'ALL') {
+        p.set('branchCode', statsBranchFilter);
+      }
+      return `/api/admin/students?${p.toString()}`;
+    }
+    if (activeTab === 'overview') {
+      if (filterBranch) p.set('branchCode', filterBranch);
+      if (filterSchool) p.set('schoolCode', filterSchool);
+      if (filterGrade) p.set('grade', filterGrade);
+      if (filterLang) p.set('language', filterLang);
+      if (searchQuery.trim()) p.set('search', searchQuery.trim());
+    }
+    return `/api/admin/students?${p.toString()}`;
+  };
+
+  const activeExportCount =
+    activeTab === 'stats'
+      ? statsBranchFilter === 'ALL'
+        ? allStudents.length
+        : allStudents.filter((s) => String(s.branch_code) === statsBranchFilter).length
+      : activeTab === 'overview'
+      ? students.length
+      : allStudents.length;
 
   const openEditModal = (s: AdminStudent) => {
     setEditingStudent(s);
@@ -1236,11 +1286,22 @@ export default function AdminPage() {
           </button>
 
           <a
-            href={`/api/admin/students?format=csv&branchCode=${encodeURIComponent(filterBranch)}&schoolCode=${encodeURIComponent(filterSchool)}&grade=${encodeURIComponent(filterGrade)}&language=${encodeURIComponent(filterLang)}`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+            href={buildExportUrl('xlsx')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
           >
             <Download className="w-4 h-4" />
-            {t.admin.exportCsvBtn}
+            <span>
+              Excel (.xlsx) ({activeExportCount})
+            </span>
+          </a>
+
+          <a
+            href={buildExportUrl('csv')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-extrabold transition-all"
+            title="CSV (UTF-8 for OMR Scanner)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>OMR CSV ({activeExportCount})</span>
           </a>
 
           <button
@@ -1360,21 +1421,28 @@ export default function AdminPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={`/api/admin/students?format=csv${statsBranchFilter !== 'ALL' ? `&branchCode=${statsBranchFilter}` : ''}`}
+                  href={`/api/admin/students?format=xlsx${statsBranchFilter !== 'ALL' ? `&branchCode=${statsBranchFilter}` : ''}`}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all"
                 >
                   <Download className="w-4 h-4" />
                   {statsBranchFilter === 'ALL'
                     ? locale === 'RU'
-                      ? 'Скачать CSV (Все филиалы)'
+                      ? `Скачать Excel (Все филиалы: ${allStudents.length})`
                       : locale === 'EN'
-                      ? 'Export CSV (All Branches)'
-                      : 'Descarcă CSV (Toate Filialele)'
+                      ? `Export Excel (All Branches: ${allStudents.length})`
+                      : `Descarcă Excel (Toate Filialele: ${allStudents.length})`
                     : locale === 'RU'
-                    ? `Скачать CSV (Филиал [${statsBranchFilter}])`
+                    ? `Скачать Excel (Филиал #${statsBranchFilter})`
                     : locale === 'EN'
-                    ? `Export CSV (Branch [${statsBranchFilter}])`
-                    : `Descarcă CSV (Filiala [${statsBranchFilter}])`}
+                    ? `Export Excel (Branch #${statsBranchFilter})`
+                    : `Descarcă Excel (Filiala #${statsBranchFilter})`}
+                </a>
+                <a
+                  href={`/api/admin/students?format=csv${statsBranchFilter !== 'ALL' ? `&branchCode=${statsBranchFilter}` : ''}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-extrabold transition-all"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  CSV
                 </a>
               </div>
             </div>
@@ -1600,10 +1668,10 @@ export default function AdminPage() {
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
                 {locale === 'RU'
-                  ? 'Ответственные от каждой школы видят, сколько их учеников зарегистрировалось по каждому классу (3–8) и языку, и могут открыть список своей школы одним кликом.'
+                  ? 'Ответственные от каждой школы видят, сколько их учеников зарегистрировалось по каждому классу (3–8) и языку. Примечание: таблица №1 выше считает место сдачи экзамена, а таблица №2 ниже — школу обучения, выбранную при регистрации (общая сумма обеих таблиц одинакова).'
                   : locale === 'EN'
-                  ? 'School coordinators can check how many of their students are registered per grade (3–8) and language, and open their school list with 1 click.'
-                  : 'Responsabilii din fiecare școală pot verifica câți elevi proprii s-au înscris pe fiecare clasă (3–8) și limbă, și pot deschide lista școlii lor cu un singur click.'}
+                  ? 'School coordinators can check how many students selected their school per grade (3–8) and language. Note: Table #1 above counts the chosen Exam Center, whereas Table #2 below counts the Home School selected during registration (both sum to the exact same total).'
+                  : 'Responsabilii din fiecare școală văd câți elevi au selectat școala respectivă pe clase (3–8) și limbă. Notă: Tabelul #1 de mai sus numără Centrul de Examen ales, iar Tabelul #2 de mai jos numără Școala de proveniență selectată la înscriere (ambele au același total).'}
               </p>
             </div>
 
@@ -1682,10 +1750,16 @@ export default function AdminPage() {
                             {locale === 'RU' ? 'Ученики' : locale === 'EN' ? 'Students' : 'Elevi'}
                           </button>
                           <a
-                            href={`/api/admin/students?format=csv&schoolCode=${sch.code}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition-colors"
+                            href={`/api/admin/students?format=xlsx&schoolCode=${sch.code}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition-colors"
                           >
                             <Download className="w-3 h-3" />
+                            Excel ({sList.length})
+                          </a>
+                          <a
+                            href={`/api/admin/students?format=csv&schoolCode=${sch.code}`}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-extrabold text-xs transition-colors"
+                          >
                             CSV
                           </a>
                         </td>
@@ -2814,8 +2888,30 @@ export default function AdminPage() {
             <div className="p-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  {t.admin.studentsListTitle} ({students.length})
+                  {t.admin.studentsListTitle}{' '}
+                  <span className="text-indigo-700">
+                    (
+                    {hasOverviewFilters
+                      ? `${students.length} / ${allStudents.length}`
+                      : students.length}
+                    )
+                  </span>
                 </h2>
+
+                {hasOverviewFilters && (
+                  <button
+                    type="button"
+                    onClick={clearOverviewFilters}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    {locale === 'RU'
+                      ? 'Сбросить фильтры (Показать все)'
+                      : locale === 'EN'
+                      ? 'Clear Filters (Show All)'
+                      : 'Șterge Filtrele (Arată Toți)'}
+                  </button>
+                )}
 
                 <button
                   type="button"

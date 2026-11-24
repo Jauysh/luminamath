@@ -69,11 +69,11 @@ export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [grade, setGrade] = useState<number>(3);
-  const [schoolCode, setSchoolCode] = useState<number>(1);
+  const [schoolCode, setSchoolCode] = useState<number>(0);
   const [customSchool, setCustomSchool] = useState('');
   const [teacherName, setTeacherName] = useState('');
   const [examLanguage, setExamLanguage] = useState<'RO' | 'RU' | 'EN'>('RO');
-  const [branchId, setBranchId] = useState<number>(() => branches[0]?.id || 1);
+  const [branchId, setBranchId] = useState<number>(0);
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
@@ -94,8 +94,8 @@ export default function RegisterPage() {
   }, []);
 
   useEffect(() => {
-    if (branches.length > 0 && !branches.some((b) => b.id === branchId)) {
-      setBranchId(branches[0].id);
+    if (branchId !== 0 && branches.length > 0 && !branches.some((b) => b.id === branchId)) {
+      setBranchId(0);
     }
   }, [branches, branchId]);
 
@@ -124,9 +124,8 @@ export default function RegisterPage() {
     return `[${opt.codeStr}] ${label}`;
   };
 
-  const selectedSchoolOption =
-    SCHOOL_OPTIONS.find((s) => s.code === Number(schoolCode)) || SCHOOL_OPTIONS[0];
-  const availableGrades = selectedSchoolOption.maxGrade
+  const selectedSchoolOption = SCHOOL_OPTIONS.find((s) => s.code === Number(schoolCode));
+  const availableGrades = selectedSchoolOption?.maxGrade
     ? GRADES.filter((g) => g <= selectedSchoolOption.maxGrade!)
     : GRADES;
 
@@ -142,6 +141,28 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     setAlreadyRegistered(null);
+
+    if (!branchId || !branches.some((b) => b.id === Number(branchId))) {
+      setError(
+        locale === 'RU'
+          ? 'Пожалуйста, выберите экзаменационный центр (филиал).'
+          : locale === 'EN'
+          ? 'Please select the examination center (branch).'
+          : 'Vă rugăm să selectați centrul de examen (filiala).'
+      );
+      return;
+    }
+
+    if (!selectedSchoolOption) {
+      setError(
+        locale === 'RU'
+          ? 'Пожалуйста, выберите школу ученика из списка.'
+          : locale === 'EN'
+          ? "Please select the student's school from the list."
+          : 'Vă rugăm să selectați școala elevului din listă.'
+      );
+      return;
+    }
 
     const resolvedSchoolName = selectedSchoolOption.isOther
       ? customSchool.trim()
@@ -195,7 +216,7 @@ export default function RegisterPage() {
     setError(null);
     setFirstName('');
     setLastName('');
-    setSchoolCode(1);
+    setSchoolCode(0);
     setCustomSchool('');
     setTeacherName('');
     setEmail('');
@@ -666,10 +687,17 @@ export default function RegisterPage() {
               </label>
               <select
                 required
-                value={branchId}
+                value={branchId || ''}
                 onChange={(e) => setBranchId(Number(e.target.value))}
                 className="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none text-base sm:text-sm font-semibold"
               >
+                <option value="" disabled>
+                  {locale === 'RU'
+                    ? '— Выберите филиал проведения экзамена —'
+                    : locale === 'EN'
+                    ? '— Select exam branch —'
+                    : '— Selectați filiala unde susțineți examenul —'}
+                </option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {getBranchName(b)} — {b.address}
@@ -695,7 +723,7 @@ export default function RegisterPage() {
                   </option>
                 ))}
               </select>
-              {selectedSchoolOption.maxGrade && (
+              {selectedSchoolOption?.maxGrade && (
                 <p className="mt-1.5 text-xs font-semibold text-amber-800">
                   {t.register.kindergartenGradeHint}
                 </p>
@@ -713,10 +741,17 @@ export default function RegisterPage() {
                 </label>
                 <select
                   required
-                  value={schoolCode}
+                  value={schoolCode || ''}
                   onChange={(e) => handleSchoolCodeChange(Number(e.target.value))}
                   className="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none text-base sm:text-sm font-semibold"
                 >
+                  <option value="" disabled>
+                    {locale === 'RU'
+                      ? '— Выберите школу ученика —'
+                      : locale === 'EN'
+                      ? "— Select student's school —"
+                      : '— Selectați școala unde învață elevul —'}
+                  </option>
                   {SCHOOL_OPTIONS.map((opt) => (
                     <option key={opt.code} value={opt.code}>
                       {getSchoolOptionLabel(opt)}
@@ -725,7 +760,7 @@ export default function RegisterPage() {
                 </select>
               </div>
 
-              {selectedSchoolOption.isOther && (
+              {selectedSchoolOption?.isOther && (
                 <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-300 space-y-1.5">
                   <label className="block text-xs font-extrabold text-amber-950">
                     {t.register.otherSchoolLabel} <span className="text-rose-500">*</span>
