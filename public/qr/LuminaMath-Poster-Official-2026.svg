@@ -1,0 +1,875 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1697" width="2480" height="3508">
+  <defs>
+    <!-- Bright Luminous Website Background Gradient -->
+    <linearGradient id="bgLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#F0F5FF"/>
+      <stop offset="78%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+
+    <!-- Warm Sunlit Halo behind Medal ("Lumina" = Light) -->
+    <radialGradient id="sunGlow" cx="50%" cy="34%" r="38%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.75"/>
+      <stop offset="45%" stop-color="#DBEAFE" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Gold Medal Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+
+    <!-- Orange-Amber Brand Gradient -->
+    <linearGradient id="brandOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F8A71A"/>
+      <stop offset="100%" stop-color="#ED5526"/>
+    </linearGradient>
+
+    <!-- Royal Blue Brand Gradient -->
+    <linearGradient id="brandBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2C3987"/>
+      <stop offset="100%" stop-color="#1E2866"/>
+    </linearGradient>
+
+    <!-- LuminaMath Icon Gradient -->
+    <linearGradient id="lmIconGrad" gradientUnits="userSpaceOnUse" x1="37.3167" y1="0.992" x2="37.3167" y2="51.915">
+      <stop offset="0" stop-color="#F8A71A"/>
+      <stop offset="1" stop-color="#ED5526"/>
+    </linearGradient>
+
+    <!-- Soft Elevated Card Shadow (Website Style) -->
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1E293B" flood-opacity="0.10"/>
+    </filter>
+
+    <filter id="medalShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#B45309" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- 1. BRIGHT LUMINOUS BACKGROUND -->
+  <rect width="1200" height="1697" fill="url(#bgLight)"/>
+  <rect width="1200" height="1697" fill="url(#sunGlow)"/>
+
+  <!-- Decorative Top & Corner Light Ribbons -->
+  <circle cx="1120" cy="240" r="260" fill="#FEF3C7" opacity="0.55"/>
+  <circle cx="80" cy="760" r="240" fill="#E0E7FF" opacity="0.55"/>
+
+  <!-- 2. CRISP ARCHITECTURAL MATHEMATICAL GRID & COMPASS RINGS -->
+  <g stroke="#CBD5E1" stroke-width="1" opacity="0.55">
+    <line x1="0" y1="220" x2="1200" y2="220"/>
+    <line x1="0" y1="340" x2="1200" y2="340"/>
+    <line x1="0" y1="460" x2="1200" y2="460"/>
+    <line x1="0" y1="580" x2="1200" y2="580"/>
+    <line x1="0" y1="700" x2="1200" y2="700"/>
+    <line x1="0" y1="820" x2="1200" y2="820"/>
+    <line x1="120" y1="180" x2="120" y2="900"/>
+    <line x1="360" y1="180" x2="360" y2="900"/>
+    <line x1="600" y1="180" x2="600" y2="900"/>
+    <line x1="840" y1="180" x2="840" y2="900"/>
+    <line x1="1080" y1="180" x2="1080" y2="900"/>
+  </g>
+
+  <!-- Golden & Indigo Geometric Rings around Medal -->
+  <g fill="none">
+    <circle cx="600" cy="560" r="365" stroke="#93C5FD" stroke-width="1.8" stroke-dasharray="10 8" opacity="0.65"/>
+    <circle cx="600" cy="560" r="285" stroke="#F59E0B" stroke-width="1.5" opacity="0.45"/>
+    <circle cx="600" cy="560" r="205" stroke="#6366F1" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.4"/>
+    <polygon points="600,225 890,725 310,725" stroke="#F59E0B" stroke-width="1.5" opacity="0.35"/>
+    <polygon points="600,895 890,395 310,395" stroke="#3B82F6" stroke-width="1.5" opacity="0.28"/>
+  </g>
+
+  <!-- Subtle Mathematical Formulas in Royal Indigo -->
+  <g font-family="Georgia, Times New Roman, serif" font-style="italic" fill="#2C3987" opacity="0.16" font-size="38" font-weight="bold">
+    <text x="72" y="305">∑ n² = n(n+1)(2n+1)/6</text>
+    <text x="875" y="305">a² + b² = c²</text>
+    <text x="72" y="682">φ = (1 + √5) / 2 ≈ 1.618</text>
+    <text x="845" y="682">∫ f(x)dx = F(b) − F(a)</text>
+    <text x="95" y="455" font-size="64">π</text>
+    <text x="1045" y="455" font-size="58">√x</text>
+  </g>
+
+  <!-- 3. TOP INSTITUTIONAL WHITE HEADER BAR -->
+  <path d="M 0,0 L 1200,0 L 1200,172 Q 600,194 0,172 Z" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <path d="M 0,168 Q 600,190 1200,168 L 1200,176 Q 600,198 0,176 Z" fill="url(#brandOrange)"/>
+
+  <!-- Authentic LuminaMath Vector Logo (Left) -->
+  <g transform="translate(68, 38) scale(1.72)">
+    <path fill="#2C3987" d="M300,35.3H81.7v17H300L300,35.3z"/>
+    <path fill="#F59122" d="M200.6,11.4c5.7,0,10.3,4.5,10.6,10.1v11.1h-5v-1.7c-1.6,1-3.6,1.6-5.6,1.6c-5.8,0-10.6-4.7-10.6-10.6 C190,16.1,194.8,11.4,200.6,11.4 M295.2,32.5V22c0-3.5-2.5-5.6-5.7-5.6c-3.4,0-5.6,2.2-5.6,5.6v10.6h-5V1.3h5v11.8 c1.7-1,3.6-1.7,5.6-1.7c5.9,0,10.6,4.6,10.6,10.6v10.6H295.2z M266.4,32.5V1.3h5v9.1h6v5h-6v17.2L266.4,32.5L266.4,32.5z M238,32.5V10.1l-8.3,13.4h-4.4l-7.9-13.3v22.3h-5V1.3h5.2l10,16.3l9.9-16.3h5.2v31.2H238z M113.9,32.5c-5.8,0-10.6-4.6-10.6-10.6 V11.4h5V22c0,3.4,2.2,5.6,5.6,5.6c3.4,0,5.7-2.1,5.7-5.6V11.4h4.7V22C124.4,28,119.8,32.5,113.9,32.5 M81.8,32.5V1.3h5v26.3h15.1 v5L81.8,32.5z M183.8,32.4V21.8c0-3.4-2.2-5.6-5.6-5.6s-5.6,2.2-5.6,5.6v10.6h-5V21.8c0-5.8,4.6-10.6,10.6-10.6 c5.8,0,10.6,4.6,10.6,10.6v10.6H183.8z M161.5,11.2h4.7v21.1h-4.7V11.2z M155.5,32.4V21.8c0-3.1-1.9-5.6-5.2-5.6 c-3.1,0-5.2,2.6-5.2,5.6v10.6h-4.6V21.8c0-3-1.7-5.6-5-5.6c-3.4,0-5.2,2.3-5.2,5.6v10.6h-4.6V21.8c0-5.7,3.7-10.6,9.7-10.6 c2.9,0,5.4,1.3,7.3,3.7c1.9-2.5,4.6-3.7,7.4-3.7c5.8,0,9.7,5,9.7,10.6v10.6H155.5z M161.5,4.2h4.7v5h-4.7V4.2z M254.7,11.4 c5.7,0,10.3,4.5,10.6,10.1v11.1h-5v-1.7c-1.6,1-3.6,1.6-5.6,1.6c-5.8,0-10.6-4.7-10.6-10.6C244.1,16.1,248.9,11.4,254.7,11.4 M254.7,16.2c-3.1,0-5.7,2.5-5.7,5.7c0,3.1,2.5,5.7,5.7,5.7c3.1,0,5.7-2.5,5.7-5.7C260.4,18.8,257.8,16.2,254.7,16.2 M200.6,16.2 c-3.1,0-5.7,2.5-5.7,5.7c0,3.1,2.5,5.7,5.7,5.7c3.1,0,5.7-2.5,5.7-5.7C206.3,18.8,203.7,16.2,200.6,16.2"/>
+    <path fill="url(#lmIconGrad)" d="M8.2,52.3c-4.5,0-8.2-3.7-8.2-8.2V1.3h11.2v36.3l2.3,2.3h47l2.2-2.2V12.8h-9.9v21.1H41.1V12.8H31v21.1H18.9 V9.6c0-4.5,3.7-8.2,8.2-8.2h16.5L47.3,5L51,1.3h15.4c4.5,0,8.2,3.7,8.2,8.2v34.5c0,4.5-3.7,8.3-8.2,8.3H8.2"/>
+    <text x="190" y="47.2" font-family="Helvetica Neue, Arial, sans-serif" font-size="8.6" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.7">CONCURSUL NAȚIONAL DE MATEMATICĂ</text>
+  </g>
+
+  <!-- Vertical Divider in Header -->
+  <line x1="635" y1="32" x2="635" y2="136" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Official IPLT Orizont 1993 Vector Seal & Title (Right) -->
+  <g transform="translate(665, 22)">
+    <circle cx="62" cy="62" r="58" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.5"/>
+    <path d="M 24,62 A 38,38 0 0,1 100,62" fill="none" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="60" cy="41" r="10" fill="#0284C7"/>
+    <path d="M 40,40 Q 52,58 62,88 Q 56,60 80,40" fill="none" stroke="#DC2626" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 34,76 Q 62,94 90,72" fill="none" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 38,82 Q 62,99 93,78" fill="none" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round"/>
+    <text x="76" y="72" font-family="Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="900" fill="#0F172A" text-anchor="middle">1993</text>
+    <g>
+      <text x="17.50" y="79.98" transform="rotate(-112.00, 17.50, 79.98)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="15.59" y="74.24" transform="rotate(-104.77, 15.59, 74.24)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">N</text>
+      <text x="14.42" y="68.31" transform="rotate(-97.55, 14.42, 68.31)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">S</text>
+      <text x="14.00" y="62.27" transform="rotate(-90.32, 14.00, 62.27)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="14.35" y="56.23" transform="rotate(-83.10, 14.35, 56.23)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="15.45" y="50.28" transform="rotate(-75.87, 15.45, 50.28)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="17.30" y="44.52" transform="rotate(-68.65, 17.30, 44.52)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">U</text>
+      <text x="19.85" y="39.04" transform="rotate(-61.42, 19.85, 39.04)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Ț</text>
+      <text x="23.07" y="33.92" transform="rotate(-54.19, 23.07, 33.92)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="26.91" y="29.24" transform="rotate(-46.97, 26.91, 29.24)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">A</text>
+      <text x="31.31" y="25.09" transform="rotate(-39.74, 31.31, 25.09)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central"> </text>
+      <text x="36.20" y="21.52" transform="rotate(-32.52, 36.20, 21.52)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">P</text>
+      <text x="41.49" y="18.60" transform="rotate(-25.29, 41.49, 18.60)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">R</text>
+      <text x="47.12" y="16.37" transform="rotate(-18.06, 47.12, 16.37)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="52.97" y="14.86" transform="rotate(-10.84, 52.97, 14.86)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">V</text>
+      <text x="58.98" y="14.10" transform="rotate(-3.61, 58.98, 14.10)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">A</text>
+      <text x="65.02" y="14.10" transform="rotate(3.61, 65.02, 14.10)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="71.03" y="14.86" transform="rotate(10.84, 71.03, 14.86)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Ă</text>
+      <text x="76.88" y="16.37" transform="rotate(18.06, 76.88, 16.37)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central"> </text>
+      <text x="82.51" y="18.60" transform="rotate(25.29, 82.51, 18.60)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">D</text>
+      <text x="87.80" y="21.52" transform="rotate(32.52, 87.80, 21.52)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">E</text>
+      <text x="92.69" y="25.09" transform="rotate(39.74, 92.69, 25.09)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central"> </text>
+      <text x="97.09" y="29.24" transform="rotate(46.97, 97.09, 29.24)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Î</text>
+      <text x="100.93" y="33.92" transform="rotate(54.19, 100.93, 33.92)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">N</text>
+      <text x="104.15" y="39.04" transform="rotate(61.42, 104.15, 39.04)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">V</text>
+      <text x="106.70" y="44.52" transform="rotate(68.65, 106.70, 44.52)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Ă</text>
+      <text x="108.55" y="50.28" transform="rotate(75.87, 108.55, 50.28)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Ț</text>
+      <text x="109.65" y="56.23" transform="rotate(83.10, 109.65, 56.23)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Ă</text>
+      <text x="110.00" y="62.27" transform="rotate(90.32, 110.00, 62.27)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">M</text>
+      <text x="109.58" y="68.31" transform="rotate(97.55, 109.58, 68.31)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Â</text>
+      <text x="108.41" y="74.24" transform="rotate(104.77, 108.41, 74.24)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">N</text>
+      <text x="106.50" y="79.98" transform="rotate(112.00, 106.50, 79.98)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="17.50" y="79.98" transform="rotate(428.00, 17.50, 79.98)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">L</text>
+      <text x="19.49" y="84.29" transform="rotate(422.33, 19.49, 84.29)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="21.90" y="88.38" transform="rotate(416.67, 21.90, 88.38)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">C</text>
+      <text x="24.70" y="92.21" transform="rotate(411.00, 24.70, 92.21)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">E</text>
+      <text x="27.86" y="95.74" transform="rotate(405.33, 27.86, 95.74)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">U</text>
+      <text x="31.36" y="98.95" transform="rotate(399.67, 31.36, 98.95)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">L</text>
+      <text x="35.16" y="101.79" transform="rotate(394.00, 35.16, 101.79)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central"> </text>
+      <text x="39.22" y="104.25" transform="rotate(388.33, 39.22, 104.25)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="43.50" y="106.29" transform="rotate(382.67, 43.50, 106.29)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">E</text>
+      <text x="47.97" y="107.90" transform="rotate(377.00, 47.97, 107.90)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">O</text>
+      <text x="52.57" y="109.06" transform="rotate(371.33, 52.57, 109.06)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">R</text>
+      <text x="57.26" y="109.77" transform="rotate(365.67, 57.26, 109.77)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">E</text>
+      <text x="62.00" y="110.00" transform="rotate(360.00, 62.00, 110.00)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="66.74" y="109.77" transform="rotate(354.33, 66.74, 109.77)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="71.43" y="109.06" transform="rotate(348.67, 71.43, 109.06)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">C</text>
+      <text x="76.03" y="107.90" transform="rotate(343.00, 76.03, 107.90)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central"> </text>
+      <text x="80.50" y="106.29" transform="rotate(337.33, 80.50, 106.29)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">„</text>
+      <text x="84.78" y="104.25" transform="rotate(331.67, 84.78, 104.25)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">O</text>
+      <text x="88.84" y="101.79" transform="rotate(326.00, 88.84, 101.79)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">R</text>
+      <text x="92.64" y="98.95" transform="rotate(320.33, 92.64, 98.95)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">I</text>
+      <text x="96.14" y="95.74" transform="rotate(314.67, 96.14, 95.74)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">Z</text>
+      <text x="99.30" y="92.21" transform="rotate(309.00, 99.30, 92.21)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">O</text>
+      <text x="102.10" y="88.38" transform="rotate(303.33, 102.10, 88.38)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">N</text>
+      <text x="104.51" y="84.29" transform="rotate(297.67, 104.51, 84.29)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">T</text>
+      <text x="106.50" y="79.98" transform="rotate(292.00, 106.50, 79.98)" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.2" font-weight="900" fill="#0F172A" text-anchor="middle" dominant-baseline="central">”</text>
+    </g>
+
+    <text x="138" y="40" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="800" fill="#64748B" letter-spacing="1.5">ORGANIZATOR OFICIAL</text>
+    <text x="138" y="72" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="900" fill="#0F172A">LICEUL TEORETIC</text>
+    <text x="138" y="102" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="900" fill="#2C3987">„ORIZONT” MOLDOVA</text>
+  </g>
+
+  <!-- 4. HERO TITLE & ACADEMIC MEDAL CENTERPIECE (BRIGHT WEBSITE THEME) -->
+  <!-- Edition Pill -->
+  <rect x="330" y="210" width="540" height="46" rx="23" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <text x="600" y="240" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="900" fill="#B45309" text-anchor="middle" letter-spacing="2.2">OLIMPIADA NAȚIONALĂ • EDIȚIA 2026–2027</text>
+
+  <!-- Main Competition Headlines in Royal Blue & Brand Orange -->
+  <text x="600" y="328" font-family="Helvetica Neue, Arial, sans-serif" font-size="58" font-weight="900" fill="#1E2866" text-anchor="middle" letter-spacing="1.5">CONCURSUL NAȚIONAL</text>
+  <text x="600" y="400" font-family="Helvetica Neue, Arial, sans-serif" font-size="64" font-weight="900" fill="#EA580C" text-anchor="middle" letter-spacing="2">DE MATEMATICĂ</text>
+
+  <!-- Centerpiece: Academic Gold Olympiad Medal -->
+  <g transform="translate(600, 565)" filter="url(#medalShadow)">
+    <!-- Tricolor Ribbon Behind Medal -->
+    <polygon points="-55,-138 -15,-138 -35,-40 -75,-40" fill="#1D4ED8"/>
+    <polygon points="-15,-138 15,-138 5,-40 -35,-40" fill="#FACC15"/>
+    <polygon points="15,-138 55,-138 75,-40 35,-40" fill="#DC2626"/>
+
+    <!-- Outer Gold Ring -->
+    <circle cx="0" cy="0" r="120" fill="#FFFFFF" stroke="#F59E0B" stroke-width="6"/>
+    <circle cx="0" cy="0" r="106" fill="url(#goldGrad)"/>
+    <circle cx="0" cy="0" r="88" fill="#1E2866" stroke="#FEF08A" stroke-width="3" stroke-dasharray="6 4"/>
+
+    <!-- LM Monogram inside Medal -->
+    <g transform="translate(-37, -36) scale(1.0)">
+      <path fill="url(#lmIconGrad)" d="M8.2,52.3c-4.5,0-8.2-3.7-8.2-8.2V1.3h11.2v36.3l2.3,2.3h47l2.2-2.2V12.8h-9.9v21.1H41.1V12.8H31v21.1H18.9 V9.6c0-4.5,3.7-8.2,8.2-8.2h16.5L47.3,5L51,1.3h15.4c4.5,0,8.2,3.7,8.2,8.2v34.5c0,4.5-3.7,8.3-8.2,8.3H8.2"/>
+    </g>
+    <text x="0" y="52" font-family="Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="900" fill="#FEF08A" text-anchor="middle" letter-spacing="1.8">LUMINAMATH</text>
+  </g>
+
+  <!-- Left & Right Bright White Feature Cards next to Medal -->
+  <!-- Left Badge: Premii, Diplome & Medalii -->
+  <g transform="translate(68, 495)" filter="url(#cardShadow)">
+    <rect width="368" height="136" rx="24" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3"/>
+    <circle cx="56" cy="68" r="35" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+    <text x="56" y="80" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" text-anchor="middle">🏆</text>
+    <text x="106" y="47" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#D97706" letter-spacing="0.8">EXCELENȚĂ &amp; PERFORMANȚĂ</text>
+    <text x="106" y="79" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="900" fill="#0F172A">PREMII, DIPLOME</text>
+    <text x="106" y="109" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="900" fill="#EA580C">ȘI MEDALII</text>
+  </g>
+
+  <!-- Right Badge: Participare 100% Gratuită -->
+  <g transform="translate(764, 495)" filter="url(#cardShadow)">
+    <rect width="368" height="136" rx="24" fill="#FFFFFF" stroke="#10B981" stroke-width="3"/>
+    <circle cx="56" cy="68" r="35" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+    <text x="56" y="80" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="900" fill="#059669" text-anchor="middle">✓</text>
+    <text x="106" y="47" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#059669" letter-spacing="0.8">ACCES DESCHIS TUTUROR</text>
+    <text x="106" y="79" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="900" fill="#0F172A">PARTICIPARE</text>
+    <text x="106" y="109" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="900" fill="#059669">100% GRATUITĂ</text>
+  </g>
+
+  <!-- 5. HIGH-CONTRAST TARGET AUDIENCE RIBBON (CLASELE III - VIII | RO • RU • EN) -->
+  <g transform="translate(100, 726)" filter="url(#cardShadow)">
+    <rect width="1000" height="78" rx="39" fill="url(#brandBlue)"/>
+    <rect x="6" y="6" width="988" height="66" rx="33" fill="none" stroke="#F8A71A" stroke-width="2"/>
+    <text x="500" y="50" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.8">
+      ELEVII CLASELOR III – VIII   •   LIMBA: RO / RU / EN
+    </text>
+  </g>
+
+  <!-- 6. OFFICIAL 3-STAGE CALENDAR CARDS (BRIGHT WHITE WEBSITE CARDS) -->
+  <!-- Card 1: Registration -->
+  <g transform="translate(68, 845)" filter="url(#cardShadow)">
+    <rect width="336" height="232" rx="24" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2.5"/>
+    <rect x="0" y="0" width="336" height="12" rx="6" fill="#0284C7"/>
+    <rect x="24" y="28" width="130" height="34" rx="17" fill="#E0F2FE"/>
+    <text x="89" y="50" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="900" fill="#0369A1" text-anchor="middle" letter-spacing="1">ETAPA 01</text>
+    <text x="24" y="98" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="900" fill="#0284C7">ÎNSCRIERE ONLINE</text>
+    <text x="24" y="140" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="900" fill="#0F172A">05 – 25 Noiembrie</text>
+    <text x="24" y="174" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="800" fill="#2C3987">Anul 2026</text>
+    <text x="24" y="206" font-family="Helvetica Neue, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748B">Înregistrare rapidă + ID unic (6 cifre)</text>
+  </g>
+
+  <!-- Card 2: Exam Day (Highlighted Warm Gold/Orange Website Card) -->
+  <g transform="translate(432, 845)" filter="url(#cardShadow)">
+    <rect width="336" height="232" rx="24" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3.5"/>
+    <rect x="0" y="0" width="336" height="12" rx="6" fill="url(#brandOrange)"/>
+    <rect x="24" y="28" width="176" height="34" rx="17" fill="#F59E0B"/>
+    <text x="112" y="50" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">ZIUA EXAMENULUI</text>
+    <text x="24" y="98" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="900" fill="#D97706">DATA EXAMENULUI</text>
+    <text x="24" y="140" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="900" fill="#0F172A">28 Noiembrie 2026</text>
+    <text x="24" y="174" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="900" fill="#EA580C">Ora 10:00 – 12:00</text>
+    <text x="24" y="206" font-family="Helvetica Neue, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#78350F">Proba scrisă (Fizic) • Foaie optică OMR</text>
+  </g>
+
+  <!-- Card 3: Official Results -->
+  <g transform="translate(796, 845)" filter="url(#cardShadow)">
+    <rect width="336" height="232" rx="24" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2.5"/>
+    <rect x="0" y="0" width="336" height="12" rx="6" fill="#059669"/>
+    <rect x="24" y="28" width="130" height="34" rx="17" fill="#D1FAE5"/>
+    <text x="89" y="50" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="900" fill="#047857" text-anchor="middle" letter-spacing="1">ETAPA 03</text>
+    <text x="24" y="98" font-family="Helvetica Neue, Arial, sans-serif" font-size="23" font-weight="900" fill="#059669">REZULTATE &amp; PDF</text>
+    <text x="24" y="140" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="900" fill="#0F172A">Până pe 08 Decembrie</text>
+    <text x="24" y="174" font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="800" fill="#059669">În 10 zile de la examen</text>
+    <text x="24" y="206" font-family="Helvetica Neue, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#64748B">Fișă personală PDF + Certificat Oficial</text>
+  </g>
+
+  <!-- 7. EXAM CENTERS (4 OFFICIAL BRANCHES — CLEAN LIGHT CARD WITH ROYAL BLUE ACCENT) -->
+  <g transform="translate(68, 1112)" filter="url(#cardShadow)">
+    <rect width="1064" height="118" rx="22" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+    <rect x="312" y="-16" width="440" height="32" rx="16" fill="#2C3987"/>
+    <text x="532" y="5" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">
+      CENTRELE OFICIALE DE EXAMEN (FILIALELE ORIZONT)
+    </text>
+    <g font-family="Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="900" fill="#1E2866" text-anchor="middle">
+      <text x="155" y="64">📍 Chișinău (Ciocana)</text>
+      <text x="425" y="64">📍 Chișinău (Buiucani)</text>
+      <text x="690" y="64">📍 Bălți</text>
+      <text x="920" y="64">📍 Ceadîr-Lunga</text>
+    </g>
+    <g font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">
+      <text x="155" y="90">Str. Mircea cel Bătrân 10/2</text>
+      <text x="425" y="90">Str. Ion Pelivan 13/A</text>
+      <text x="690" y="90">Str. Chișinăului 28</text>
+      <text x="920" y="90">Str. Lenin 87</text>
+    </g>
+  </g>
+
+  <!-- 8. BOTTOM CALL-TO-ACTION & QR CODE FOOTER PANEL (ROYAL BLUE + LUMINA ORANGE) -->
+  <g transform="translate(68, 1265)" filter="url(#cardShadow)">
+    <rect width="1064" height="365" rx="30" fill="url(#brandBlue)"/>
+    <rect x="0" y="0" width="20" height="365" rx="10" fill="url(#brandOrange)"/>
+
+    <!-- Left CTA Text & Official URL -->
+    <text x="58" y="64" font-family="Helvetica Neue, Arial, sans-serif" font-size="19" font-weight="900" fill="#FDE68A" letter-spacing="1.5">
+      ÎNSCRIERE ONLINE &amp; REGULAMENT OFICIAL
+    </text>
+    <text x="58" y="120" font-family="Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="900" fill="#FFFFFF">
+      Înscrie-te gratuit pe site:
+    </text>
+
+    <!-- Giant Highlighted URL Pill in Warm Orange/Gold -->
+    <rect x="58" y="146" width="615" height="84" rx="18" fill="url(#brandOrange)"/>
+    <text x="365" y="201" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.5">
+      luminamath.orizont.md
+    </text>
+
+    <!-- Contact Details -->
+    <text x="58" y="276" font-family="Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">
+      Email: luminamath@orizont.md    •    Tel: +373 (79) 000 073
+    </text>
+    <text x="58" y="316" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" fill="#E2E8F0">
+      După înscriere, fiecare elev primește instantaneu Permisul PDF cu ID-ul unic (6 cifre).
+    </text>
+
+    <!-- Right QR Code Box (Pure White Card) -->
+    <g transform="translate(725, 24)">
+      <rect x="0" y="0" width="298" height="316" rx="22" fill="#FFFFFF"/>
+      <g transform="translate(26, 16) scale(6)" shape-rendering="crispEdges">
+        <rect x="4" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="4" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="5" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="6" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="7" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="8" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="9" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="10" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="11" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="12" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="13" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="14" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="15" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="16" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="17" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="18" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="19" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="20" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="21" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="22" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="23" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="24" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="25" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="26" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="27" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="11" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="28" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="29" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="30" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="31" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="32" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="33" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="12" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="20" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="24" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="25" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="26" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="29" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="33" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="34" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="34" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="13" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="17" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="19" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="21" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="23" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="30" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="35" width="1" height="1" fill="#000000"/>
+        <rect x="4" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="5" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="6" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="7" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="8" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="9" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="10" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="14" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="15" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="16" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="18" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="22" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="27" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="28" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="31" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="32" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="35" y="36" width="1" height="1" fill="#000000"/>
+        <rect x="36" y="36" width="1" height="1" fill="#000000"/>
+      </g>
+      <rect x="18" y="268" width="262" height="34" rx="17" fill="#FEF3C7"/>
+      <text x="149" y="290" font-family="Helvetica Neue, Arial, sans-serif" font-size="14.5" font-weight="900" fill="#B45309" text-anchor="middle" letter-spacing="1">
+        SCANEAZĂ PENTRU ÎNSCRIERE
+      </text>
+    </g>
+  </g>
+</svg>

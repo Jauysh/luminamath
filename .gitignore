@@ -30,3 +30,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# heavy local poster scratch exports
+Untitled design*.jpg
+/public/qr/Archive.zip
+/public/qr/LuminaMath-Poster-Official-2026.pdf
+/public/qr/LuminaMath-Poster-Official-2026.png
