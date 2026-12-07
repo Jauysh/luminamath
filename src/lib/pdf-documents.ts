@@ -19,6 +19,34 @@ function getAssetBuffer(relPath: string): Buffer | null {
 }
 
 /**
+ * Transliterates Cyrillic characters in student names to clean international Latin
+ * while keeping existing Latin letters and Romanian diacritics (Ă, Â, Î, Ș, Ț) intact.
+ */
+export function transliterateCyrillicToLatin(input: string | undefined | null): string {
+  if (!input) return '';
+  const preprocessed = input
+    .replace(/дж/gi, (m) => (m[0] === 'Д' ? 'Dj' : 'dj'))
+    .replace(/кс/gi, (m) => (m[0] === 'К' ? 'Ks' : 'ks'));
+
+  const cyrMap: Record<string, string> = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
+    и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+    с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch',
+    ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', і: 'i', ї: 'yi', є: 'ye', ґ: 'g',
+    А: 'A', Б: 'B', В: 'V', Г: 'G', Д: 'D', Е: 'E', Ё: 'E', Ж: 'Zh', З: 'Z',
+    И: 'I', Й: 'Y', К: 'K', Л: 'L', М: 'M', Н: 'N', О: 'O', П: 'P', Р: 'R',
+    С: 'S', Т: 'T', У: 'U', Ф: 'F', Х: 'Kh', Ц: 'Ts', Ч: 'Ch', Ш: 'Sh', Щ: 'Shch',
+    Ъ: '', Ы: 'Y', Ь: '', Э: 'E', Ю: 'Yu', Я: 'Ya', І: 'I', Ї: 'Yi', Є: 'Ye', Ґ: 'G',
+  };
+
+  let out = '';
+  for (const ch of preprocessed) {
+    out += cyrMap[ch] !== undefined ? cyrMap[ch] : ch;
+  }
+  return out;
+}
+
+/**
  * Converts Unicode text (Romanian diacritics & Cyrillic) into clean WinAnsi-safe ASCII/Latin-1
  * so StandardFonts.Helvetica in pdf-lib never throws encoding errors.
  */
@@ -790,9 +818,11 @@ export async function generateCertificatePdf(
       : 'Se acordă cu deosebită apreciere pentru rezultatele obținute la etapa națională elevului / elevei:';
   drawCentered(introLine, 302, 10.2, fontBold, slateMuted);
 
-  // 5. Student Full Name inside the Elevated Centerpiece Card (y_svg = 304..358 -> y_pdf = 237..291)
-  const fullName = `${student.first_name} ${student.last_name}`.toUpperCase();
-  const nameFontSize = fullName.length > 26 ? 20 : 25;
+  // 5. Student Full Name inside the Elevated Centerpiece Card (always Latin script, never Cyrillic)
+  const fullName = transliterateCyrillicToLatin(
+    `${student.first_name} ${student.last_name}`
+  ).toUpperCase();
+  const nameFontSize = fullName.length > 34 ? 17 : fullName.length > 26 ? 20 : 25;
   drawCentered(fullName, 256, nameFontSize, fontBold, navyDeep);
 
   // 6. Three Website-Style EdTech Achievement Pill Cards (y_svg = 370..406 -> y_pdf = 189..225)
