@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import { getStudentAwardTier, SiteSettingsRecord, StudentRecord } from './db';
+import { resolveStudentAwardTier, SiteSettingsRecord, StudentRecord } from './db';
 
 let cachedRegularFontBytes: Buffer | null = null;
 let cachedBoldFontBytes: Buffer | null = null;
@@ -606,7 +606,7 @@ export async function generateCertificatePdf(
       ? preferredLang
       : student.exam_language || 'RO';
 
-  const tier = getStudentAwardTier(student.score, settings);
+  const tier = resolveStudentAwardTier(student);
 
   // Palette definitions matching our Luminous Academic Poster & Website
   const navy = rgb(0.11, 0.21, 0.54); // #1C358A

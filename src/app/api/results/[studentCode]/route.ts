@@ -11,6 +11,7 @@ import {
   getStudentByCode,
   getStudentResultPdf,
   isEmailAuthorizedAdmin,
+  resolveStudentAwardTier,
   saveStudentResultPdf,
 } from '@/lib/db';
 import { extractKarnesFromPdfBuffer } from '@/lib/omr-pdf-splitter';
@@ -80,24 +81,29 @@ export async function GET(
       );
     }
 
+    let activeStudent = student;
     let currentScore =
-      student.score !== null && student.score !== undefined ? Number(student.score) : null;
-    if (student.has_result_pdf && currentScore === null) {
+      activeStudent.score !== null && activeStudent.score !== undefined
+        ? Number(activeStudent.score)
+        : null;
+    if (activeStudent.has_result_pdf && currentScore === null) {
       try {
-        const pdfRec = await getStudentResultPdf(student.student_code);
+        const pdfRec = await getStudentResultPdf(activeStudent.student_code);
         if (pdfRec) {
           const extracted = await extractKarnesFromPdfBuffer(
             pdfRec.pdfBuffer,
-            pdfRec.fileName || `${student.student_code}.pdf`
+            pdfRec.fileName || `${activeStudent.student_code}.pdf`
           );
           if (extracted[0]?.score !== undefined) {
             currentScore = extracted[0].score;
             await saveStudentResultPdf(
-              student.student_code,
-              pdfRec.fileName || `${student.student_code}.pdf`,
+              activeStudent.student_code,
+              pdfRec.fileName || `${activeStudent.student_code}.pdf`,
               pdfRec.pdfBuffer,
               currentScore
             );
+            const refreshed = await getStudentByCode(code);
+            if (refreshed) activeStudent = refreshed;
           }
         }
       } catch {}
@@ -105,26 +111,28 @@ export async function GET(
 
     return NextResponse.json({
       student: {
-        student_code: student.student_code,
-        access_pin: student.access_pin,
-        first_name: student.first_name,
-        last_name: student.last_name,
-        grade: student.grade,
-        school: student.school,
-        school_code: student.school_code ?? 8,
-        teacher_name: student.teacher_name,
-        exam_language: student.exam_language,
-        branch_code: student.branch_code,
-        branch_name_ro: student.branch_name_ro,
-        branch_name_ru: student.branch_name_ru,
-        branch_name_en: student.branch_name_en,
-        branch_address: student.branch_address,
-        has_result_pdf: student.has_result_pdf,
+        student_code: activeStudent.student_code,
+        access_pin: activeStudent.access_pin,
+        first_name: activeStudent.first_name,
+        last_name: activeStudent.last_name,
+        grade: activeStudent.grade,
+        school: activeStudent.school,
+        school_code: activeStudent.school_code ?? 8,
+        teacher_name: activeStudent.teacher_name,
+        exam_language: activeStudent.exam_language,
+        branch_code: activeStudent.branch_code,
+        branch_name_ro: activeStudent.branch_name_ro,
+        branch_name_ru: activeStudent.branch_name_ru,
+        branch_name_en: activeStudent.branch_name_en,
+        branch_address: activeStudent.branch_address,
+        has_result_pdf: activeStudent.has_result_pdf,
         score: currentScore,
-        admissions_gdpr_consent: Boolean(student.admissions_gdpr_consent),
-        admissions_gdpr_consent_at: student.admissions_gdpr_consent_at || null,
-        result_uploaded_at: student.result_uploaded_at,
-        created_at: student.created_at,
+        grade_rank: activeStudent.grade_rank ?? null,
+        award_tier: resolveStudentAwardTier(activeStudent),
+        admissions_gdpr_consent: Boolean(activeStudent.admissions_gdpr_consent),
+        admissions_gdpr_consent_at: activeStudent.admissions_gdpr_consent_at || null,
+        result_uploaded_at: activeStudent.result_uploaded_at,
+        created_at: activeStudent.created_at,
       },
     });
   } catch (error) {

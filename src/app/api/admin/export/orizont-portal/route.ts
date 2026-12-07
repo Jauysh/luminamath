@@ -4,10 +4,10 @@ import {
   AwardTier,
   getAllStudents,
   getSiteSettings,
-  getStudentAwardTier,
   isEmailAuthorizedAdmin,
   isSuperAdminRecord,
   markStudentPortalSynced,
+  resolveStudentAwardTier,
 } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     const orizontLaureates = allStudents
       .map((s) => {
-        const tier = getStudentAwardTier(s.score, settings);
+        const tier = resolveStudentAwardTier(s);
         const portalTier = mapToPortalAwardTier(tier);
         return { student: s, portalTier };
       })
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
         {
           error:
             `ORIZONT_PORTAL_API_KEY nu este configurat în Cloud Run. (${pendingTargets.length} laureați Orizont pregătiți pentru export / ` +
-            `${orizontLaureates.length} total la pragul actual ≥ ${settings.threshold_mention ?? 80}p).`,
+            `${orizontLaureates.length} total Locul I–III + Mențiune pe clase).`,
           totalEligible: orizontLaureates.length,
           pendingCount: pendingTargets.length,
         },

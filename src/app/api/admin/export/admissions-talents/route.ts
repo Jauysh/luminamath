@@ -3,10 +3,9 @@ import { getAdminSessionFromRequest } from '@/lib/auth';
 import {
   AwardTier,
   getAllStudents,
-  getSiteSettings,
-  getStudentAwardTier,
   isEmailAuthorizedAdmin,
   isSuperAdminRecord,
+  resolveStudentAwardTier,
 } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -41,16 +40,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Dynamically evaluate thresholds at export time so any future score threshold edits apply immediately
-    const [settings, allStudents] = await Promise.all([
-      getSiteSettings(),
-      getAllStudents(),
-    ]);
+    // Dynamically evaluate per-grade Top 4 laureates (1st, 2nd, 3rd, and 4th = Mentiune)
+    const allStudents = await getAllStudents();
 
     const consentedExternalLaureates = allStudents
       .filter((s) => {
         const isExternal = Number(s.school_code ?? 8) === 8;
-        const tier = getStudentAwardTier(s.score, settings);
+        const tier = resolveStudentAwardTier(s);
         return (
           isExternal &&
           s.has_result_pdf &&
@@ -77,7 +73,7 @@ export async function GET(req: NextRequest) {
     ].join(',');
 
     const rows = consentedExternalLaureates.map((s) => {
-      const tier = getStudentAwardTier(s.score, settings);
+      const tier = resolveStudentAwardTier(s);
       const consentDate =
         (s.admissions_gdpr_consent_at as unknown) instanceof Date
           ? ((s.admissions_gdpr_consent_at as unknown) as Date).toISOString()

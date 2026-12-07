@@ -74,6 +74,8 @@ interface AdminStudent {
   email_sent?: boolean;
   has_result_pdf: boolean;
   score?: number | null;
+  grade_rank?: number | null;
+  award_tier?: '1st' | '2nd' | '3rd' | 'mention' | 'participation';
   portal_synced_at?: string | null;
   portal_synced_tier?: string | null;
   admissions_gdpr_consent?: boolean;
@@ -2797,156 +2799,101 @@ export default function AdminPage() {
                 )}
               </div>
 
-              {/* DIPLOMA & MEDAL SCORE THRESHOLDS CONFIGURATION (1st, 2nd, 3rd, Mention) */}
-              <div className="mt-6 pt-6 border-t border-slate-200">
-                <form onSubmit={handleSaveCalendar} className="space-y-4">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <Award className="w-5 h-5 text-amber-500" />
-                        {locale === 'RU'
-                          ? '🏆 Шкала баллов для Дипломов и Медалей (I, II, III место и Mențiune)'
-                          : locale === 'EN'
-                          ? '🏆 Diploma & Medal Score Thresholds (1st, 2nd, 3rd Place & Honorable Mention)'
-                          : '🏆 Praguri de Punctaj pentru Diplome & Medalii (Locul I, II, III și Mențiune)'}
-                      </h3>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        {locale === 'RU'
-                          ? 'Баллы учеников считываются автоматически из загруженных OMR PDF (или редактируются вручную в списке). Ученики ниже порога Mențiune получают Сертификат участника.'
-                          : locale === 'EN'
-                          ? 'Student scores are extracted automatically from uploaded OMR PDFs (or edited manually). Students below the Honorable Mention threshold receive a Certificate of Participation.'
-                          : 'Punctajul este extras automat din fișierele PDF OMR încărcate (sau editat manual în tabel). Elevii sub pragul de Mențiune primesc Certificat de Participare.'}
-                      </p>
-                    </div>
+              {/* OFFICIAL PER-GRADE RANKING SUMMARY (1ST, 2ND, 3RD & 4TH = MENTIUNE PER GRADE 3–8) */}
+              <div className="mt-6 pt-6 border-t border-slate-200 space-y-4">
+                <div>
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <Award className="w-5 h-5 text-amber-500" />
+                    {locale === 'RU'
+                      ? '🏆 Официальный рейтинг по классам (I, II, III место и 4-е место = Mențiune в каждом классе 3–8)'
+                      : locale === 'EN'
+                      ? '🏆 Official Per-Grade Award Ranking (1st, 2nd, 3rd Place & 4th Place = Mențiune in each Grade 3–8)'
+                      : '🏆 Clasament Oficial pe Clase (Locul I, II, III și Locul IV = Mențiune pentru fiecare clasă III–VIII)'}
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {locale === 'RU'
+                      ? 'Призовые места определяются отдельно внутри каждого класса (3–8): первые три результата получают I, II, III место (при равных баллах место делится), 4-й результат в классе получает Похвальную грамоту (Mențiune), остальные участники — Сертификат участника.'
+                      : locale === 'EN'
+                      ? 'Awards are determined independently within each grade (3–8) among pre-registered participants: Top 3 distinct scores earn 1st, 2nd, and 3rd Place (ties share the same place), the 4th score in each grade earns Honorable Mention (Mențiune), and all other participants receive a Certificate of Participation.'
+                      : 'Premiile se acordă separat în cadrul fiecărei clase (III–VIII): primele 3 punctaje obțin Locul I, II și III (punctajele egale împart același loc), al 4-lea punctaj din fiecare clasă primește Mențiune, iar ceilalți participanți primesc Certificat de Participare.'}
+                  </p>
+                </div>
 
-                    <button
-                      type="submit"
-                      disabled={savingCal}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition-all shrink-0"
-                    >
-                      <Save className="w-4 h-4" />
-                      {savingCal
-                        ? '...'
-                        : locale === 'RU'
-                        ? 'Сохранить пороги баллов'
-                        : locale === 'EN'
-                        ? 'Save Score Thresholds'
-                        : 'Salvează Pragurile de Punctaj'}
-                    </button>
-                  </div>
+                {(() => {
+                  const count1st = allStudents.filter((s) => s.award_tier === '1st').length;
+                  const count2nd = allStudents.filter((s) => s.award_tier === '2nd').length;
+                  const count3rd = allStudents.filter((s) => s.award_tier === '3rd').length;
+                  const countMention = allStudents.filter((s) => s.award_tier === 'mention').length;
+                  return (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div className="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-300">
+                        <div className="text-[11px] font-extrabold uppercase text-amber-900">
+                          🥇 1st Place • Gold Medal
+                        </div>
+                        <div className="text-2xl font-mono font-black text-slate-900 mt-1">
+                          {count1st}
+                        </div>
+                        <div className="text-[10px] font-semibold text-amber-800 mt-0.5">
+                          Rank #1 per Grade (III–VIII)
+                        </div>
+                      </div>
 
-                  {calSavedMsg && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      {t.admin.savedSuccess}
-                    </div>
-                  )}
+                      <div className="p-3.5 rounded-2xl bg-slate-100/90 border-2 border-slate-300">
+                        <div className="text-[11px] font-extrabold uppercase text-slate-800">
+                          🥈 2nd Place • Silver Medal
+                        </div>
+                        <div className="text-2xl font-mono font-black text-slate-900 mt-1">
+                          {count2nd}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-600 mt-0.5">
+                          Rank #2 per Grade (III–VIII)
+                        </div>
+                      </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-300">
-                      <label className="block text-[11px] font-extrabold uppercase text-amber-900 mb-1">
-                        🥇 1st Place • Gold Medal (≥)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={calForm.threshold_1st ?? 95}
-                        onChange={(e) =>
-                          setCalForm({ ...calForm, threshold_1st: Number(e.target.value) })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-mono font-black text-slate-900"
-                      />
-                      <div className="text-[10px] font-semibold text-amber-800 mt-1">
-                        First Prize Diploma (≥ {calForm.threshold_1st ?? 95} p.)
+                      <div className="p-3.5 rounded-2xl bg-orange-50/80 border-2 border-orange-300">
+                        <div className="text-[11px] font-extrabold uppercase text-orange-900">
+                          🥉 3rd Place • Bronze Medal
+                        </div>
+                        <div className="text-2xl font-mono font-black text-slate-900 mt-1">
+                          {count3rd}
+                        </div>
+                        <div className="text-[10px] font-semibold text-orange-800 mt-0.5">
+                          Rank #3 per Grade (III–VIII)
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-emerald-50/80 border-2 border-emerald-300">
+                        <div className="text-[11px] font-extrabold uppercase text-emerald-900">
+                          🎖️ Mențiune • 4th Place
+                        </div>
+                        <div className="text-2xl font-mono font-black text-slate-900 mt-1">
+                          {countMention}
+                        </div>
+                        <div className="text-[10px] font-semibold text-emerald-800 mt-0.5">
+                          Rank #4 per Grade (III–VIII)
+                        </div>
                       </div>
                     </div>
-
-                    <div className="p-3.5 rounded-2xl bg-slate-100/90 border-2 border-slate-300">
-                      <label className="block text-[11px] font-extrabold uppercase text-slate-800 mb-1">
-                        🥈 2nd Place • Silver Medal (≥)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={calForm.threshold_2nd ?? 90}
-                        onChange={(e) =>
-                          setCalForm({ ...calForm, threshold_2nd: Number(e.target.value) })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono font-black text-slate-900"
-                      />
-                      <div className="text-[10px] font-semibold text-slate-600 mt-1">
-                        Second Prize Diploma ({calForm.threshold_2nd ?? 90} –{' '}
-                        {Number(calForm.threshold_1st ?? 95) - 0.01} p.)
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-orange-50/80 border-2 border-orange-300">
-                      <label className="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">
-                        🥉 3rd Place • Bronze Medal (≥)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={calForm.threshold_3rd ?? 85}
-                        onChange={(e) =>
-                          setCalForm({ ...calForm, threshold_3rd: Number(e.target.value) })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-orange-300 bg-white text-sm font-mono font-black text-slate-900"
-                      />
-                      <div className="text-[10px] font-semibold text-orange-800 mt-1">
-                        Third Prize Diploma ({calForm.threshold_3rd ?? 85} –{' '}
-                        {Number(calForm.threshold_2nd ?? 90) - 0.01} p.)
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-emerald-50/80 border-2 border-emerald-300">
-                      <label className="block text-[11px] font-extrabold uppercase text-emerald-900 mb-1">
-                        🎖️ Mențiune • Honorable (≥)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={calForm.threshold_mention ?? 80}
-                        onChange={(e) =>
-                          setCalForm({
-                            ...calForm,
-                            threshold_mention: Number(e.target.value),
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm font-mono font-black text-slate-900"
-                      />
-                      <div className="text-[10px] font-semibold text-emerald-800 mt-1">
-                        Honorable Mention ({calForm.threshold_mention ?? 80} –{' '}
-                        {Number(calForm.threshold_3rd ?? 85) - 0.01} p.)
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                  );
+                })()}
               </div>
 
-              {/* POST-OLYMPIAD ECOSYSTEM INTEGRATION (2 OPTIONAL 1-CLICK EXPORTS — DYNAMIC THRESHOLDS) */}
+              {/* POST-OLYMPIAD ECOSYSTEM INTEGRATION (2 OPTIONAL 1-CLICK EXPORTS — PER-GRADE TOP 4) */}
               {stats.withPdf > 0 && (() => {
-                const liveMentionThreshold = Number(settings.threshold_mention ?? 80);
-                const liveT1 = Number(settings.threshold_1st ?? 95);
-                const liveT2 = Number(settings.threshold_2nd ?? 90);
-                const liveT3 = Number(settings.threshold_3rd ?? 85);
-
-                const computePortalTier = (scVal: number | null | undefined) => {
-                  if (scVal === null || scVal === undefined || isNaN(Number(scVal))) return null;
-                  const n = Number(scVal);
-                  if (n >= liveT1) return 'GOLD';
-                  if (n >= liveT2) return 'SILVER';
-                  if (n >= liveT3) return 'BRONZE';
-                  if (n >= liveMentionThreshold) return 'HONORABLE';
+                const computePortalTier = (tier: AdminStudent['award_tier']) => {
+                  if (tier === '1st') return 'GOLD';
+                  if (tier === '2nd') return 'SILVER';
+                  if (tier === '3rd') return 'BRONZE';
+                  if (tier === 'mention') return 'HONORABLE';
                   return null;
                 };
 
                 const orizontWinners = allStudents.filter((s) => {
                   const sc = Number(s.school_code);
-                  return sc >= 1 && sc <= 7 && s.has_result_pdf && computePortalTier(s.score) !== null;
+                  return sc >= 1 && sc <= 7 && s.has_result_pdf && computePortalTier(s.award_tier) !== null;
                 });
                 const orizontPending = orizontWinners.filter((s) => {
-                  const pt = computePortalTier(s.score);
+                  const pt = computePortalTier(s.award_tier);
                   return !s.portal_synced_at || s.portal_synced_tier !== pt;
                 });
 
@@ -2954,7 +2901,7 @@ export default function AdminPage() {
                   (s) =>
                     Number(s.school_code ?? 8) === 8 &&
                     s.has_result_pdf &&
-                    computePortalTier(s.score) !== null
+                    computePortalTier(s.award_tier) !== null
                 );
                 const externalConsented = externalWinners.filter((s) =>
                   Boolean(s.admissions_gdpr_consent)
@@ -2973,10 +2920,10 @@ export default function AdminPage() {
                       </h3>
                       <p className="text-xs text-slate-600 mt-0.5">
                         {locale === 'RU'
-                          ? `Списки пересчитываются автоматически по сохранённому порогу призовых мест (сейчас ≥ ${liveMentionThreshold} баллов). Если вы измените пороги баллов выше и сохраните, оба экспорта автоматически обновятся.`
+                          ? 'Списки формируются автоматически по официальному рейтингу каждого класса (I, II, III место и 4-е место = Mențiune).'
                           : locale === 'EN'
-                          ? `Counts recalculate dynamically from the saved score thresholds (currently ≥ ${liveMentionThreshold} pts). If you adjust and save the thresholds above, both exports update automatically.`
-                          : `Listele se recalculează dinamic pe baza pragurilor salvate mai sus (acum ≥ ${liveMentionThreshold} p.). Dacă modificați și salvați pragurile, ambele exporturi se adaptează automat.`}
+                          ? 'Laureate lists are computed dynamically from each grade’s official Top 4 ranking (1st, 2nd, 3rd Place & 4th Place = Mențiune).'
+                          : 'Listele se calculează dinamic conform clasamentului oficial pe fiecare clasă (Locul I, II, III și Locul IV = Mențiune).'}
                       </p>
                     </div>
 
@@ -3393,16 +3340,16 @@ export default function AdminPage() {
                                     ? 'Cert.'
                                     : 'Certificat';
                                 }
-                                if (sc >= Number(calForm.threshold_1st ?? 95)) {
+                                if (s.award_tier === '1st') {
                                   return `🥇 I (${sc}p)`;
                                 }
-                                if (sc >= Number(calForm.threshold_2nd ?? 90)) {
+                                if (s.award_tier === '2nd') {
                                   return `🥈 II (${sc}p)`;
                                 }
-                                if (sc >= Number(calForm.threshold_3rd ?? 85)) {
+                                if (s.award_tier === '3rd') {
                                   return `🥉 III (${sc}p)`;
                                 }
-                                if (sc >= Number(calForm.threshold_mention ?? 80)) {
+                                if (s.award_tier === 'mention') {
                                   return `🎖️ M (${sc}p)`;
                                 }
                                 return `🏅 Cert (${sc}p)`;
@@ -3758,19 +3705,34 @@ export default function AdminPage() {
                       if (sc === null || isNaN(sc)) {
                         return '🏅 Certificat de Participare (fără punctaj specificat)';
                       }
-                      if (sc >= Number(calForm.threshold_1st ?? 95)) {
-                        return '🥇 1st Place • Gold Medal (First Prize Diploma)';
+                      const targetGrade = Number(editGrade || editingStudent?.grade || 0);
+                      const higherDistinctScores = new Set(
+                        allStudents
+                          .filter(
+                            (x) =>
+                              x.student_code !== editingStudent?.student_code &&
+                              Number(x.grade) === targetGrade &&
+                              x.has_result_pdf &&
+                              x.score !== null &&
+                              x.score !== undefined &&
+                              Number(x.score) > sc
+                          )
+                          .map((x) => Number(x.score))
+                      );
+                      const previewRank = 1 + higherDistinctScores.size;
+                      if (previewRank === 1) {
+                        return `🥇 1st Place in Grade ${targetGrade} • Gold Medal (First Prize Diploma)`;
                       }
-                      if (sc >= Number(calForm.threshold_2nd ?? 90)) {
-                        return '🥈 2nd Place • Silver Medal (Second Prize Diploma)';
+                      if (previewRank === 2) {
+                        return `🥈 2nd Place in Grade ${targetGrade} • Silver Medal (Second Prize Diploma)`;
                       }
-                      if (sc >= Number(calForm.threshold_3rd ?? 85)) {
-                        return '🥉 3rd Place • Bronze Medal (Third Prize Diploma)';
+                      if (previewRank === 3) {
+                        return `🥉 3rd Place in Grade ${targetGrade} • Bronze Medal (Third Prize Diploma)`;
                       }
-                      if (sc >= Number(calForm.threshold_mention ?? 80)) {
-                        return '🎖️ Mențiune • Honorable Mention (Diploma & Medal)';
+                      if (previewRank === 4) {
+                        return `🎖️ 4th Place in Grade ${targetGrade} • Mențiune (Honorable Mention Diploma & Medal)`;
                       }
-                      return '🏅 Certificat de Participare';
+                      return `🏅 Rank #${previewRank} in Grade ${targetGrade} • Certificat de Participare`;
                     })()}
                   </span>
                 </div>

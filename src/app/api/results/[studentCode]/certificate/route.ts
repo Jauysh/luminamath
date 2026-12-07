@@ -10,10 +10,10 @@ import {
 } from '@/lib/auth';
 import {
   getSiteSettings,
-  getStudentAwardTier,
   getStudentByCode,
   getStudentResultPdf,
   isEmailAuthorizedAdmin,
+  resolveStudentAwardTier,
   saveStudentResultPdf,
 } from '@/lib/db';
 import { extractKarnesFromPdfBuffer } from '@/lib/omr-pdf-splitter';
@@ -73,25 +73,27 @@ export async function GET(
       );
     }
 
+    let activeStudent = student;
     if (
-      student.has_result_pdf &&
-      (student.score === null || student.score === undefined)
+      activeStudent.has_result_pdf &&
+      (activeStudent.score === null || activeStudent.score === undefined)
     ) {
       try {
-        const pdfRec = await getStudentResultPdf(student.student_code);
+        const pdfRec = await getStudentResultPdf(activeStudent.student_code);
         if (pdfRec) {
           const extracted = await extractKarnesFromPdfBuffer(
             pdfRec.pdfBuffer,
-            pdfRec.fileName || `${student.student_code}.pdf`
+            pdfRec.fileName || `${activeStudent.student_code}.pdf`
           );
           if (extracted[0]?.score !== undefined) {
-            student.score = extracted[0].score;
             await saveStudentResultPdf(
-              student.student_code,
-              pdfRec.fileName || `${student.student_code}.pdf`,
+              activeStudent.student_code,
+              pdfRec.fileName || `${activeStudent.student_code}.pdf`,
               pdfRec.pdfBuffer,
-              student.score
+              extracted[0].score
             );
+            const refreshed = await getStudentByCode(code);
+            if (refreshed) activeStudent = refreshed;
           }
         }
       } catch {}
@@ -99,18 +101,18 @@ export async function GET(
 
     const settings = await getSiteSettings();
     const origin = getTrustedSiteOrigin(req);
-    const verifyUrl = `${origin}/results?id=${student.student_code}&pin=${student.access_pin}`;
+    const verifyUrl = `${origin}/results?id=${activeStudent.student_code}&pin=${activeStudent.access_pin}`;
     const preferredLang = (
-      ['RO', 'RU', 'EN'].includes(langParam) ? langParam : student.exam_language
+      ['RO', 'RU', 'EN'].includes(langParam) ? langParam : activeStudent.exam_language
     ) as 'RO' | 'RU' | 'EN';
 
     const pdfBytes = await generateCertificatePdf(
-      student,
+      activeStudent,
       settings,
       verifyUrl,
       preferredLang
     );
-    const tier = getStudentAwardTier(student.score, settings);
+    const tier = resolveStudentAwardTier(activeStudent);
     const filePrefix =
       tier === '1st'
         ? 'LuminaMath_Diploma_1st_Place'

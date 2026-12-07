@@ -8,11 +8,10 @@ import {
   timingSafePinMatch,
 } from '@/lib/auth';
 import {
-  getSiteSettings,
-  getStudentAwardTier,
   getStudentByCode,
   isEmailAuthorizedAdmin,
   recordStudentAdmissionsConsent,
+  resolveStudentAwardTier,
 } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -61,9 +60,8 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized: valid PIN required' }, { status: 401 });
     }
 
-    // Dynamic eligibility check using live site_settings thresholds (not hardcoded)
-    const settings = await getSiteSettings();
-    const tier = getStudentAwardTier(student.score, settings);
+    // Official per-grade Top 4 laureate eligibility check (1st, 2nd, 3rd, or 4th = Mentiune)
+    const tier = resolveStudentAwardTier(student);
     if (Number(student.school_code ?? 8) !== 8 || !student.has_result_pdf || tier === 'participation') {
       return NextResponse.json(
         { error: 'Admissions GDPR consent applies only to external school laureates.' },

@@ -86,6 +86,42 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   threshold_mention: 80,
 };
 
+export function gradeRankToAwardTier(gradeRank: number | null | undefined): AwardTier {
+  const r = Number(gradeRank);
+  if (r === 1) return '1st';
+  if (r === 2) return '2nd';
+  if (r === 3) return '3rd';
+  if (r === 4) return 'mention';
+  return 'participation';
+}
+
+export function resolveStudentAwardTier(
+  student: {
+    has_result_pdf?: boolean;
+    score?: number | string | null;
+    grade_rank?: number | null;
+    award_tier?: AwardTier | null;
+  } | null | undefined
+): AwardTier {
+  if (
+    !student ||
+    !student.has_result_pdf ||
+    student.score === null ||
+    student.score === undefined ||
+    String(student.score) === '' ||
+    isNaN(Number(student.score))
+  ) {
+    return 'participation';
+  }
+  if (student.award_tier) {
+    return student.award_tier;
+  }
+  if (student.grade_rank !== null && student.grade_rank !== undefined) {
+    return gradeRankToAwardTier(Number(student.grade_rank));
+  }
+  return 'participation';
+}
+
 export function getStudentAwardTier(
   score: number | string | null | undefined,
   settings?: Partial<SiteSettingsRecord>
@@ -167,6 +203,8 @@ export interface StudentRecord {
   result_email_sent_at?: string | null;
   school_code?: number;
   score?: number | null;
+  grade_rank?: number | null;
+  award_tier?: AwardTier;
   portal_synced_at?: string | null;
   portal_synced_tier?: string | null;
   admissions_gdpr_consent?: boolean;
@@ -1354,12 +1392,52 @@ export async function registerStudent(
   return newStudent;
 }
 
+function computeLocalGradeRankMap(students: StudentRecord[]): Map<string, number> {
+  const rankMap = new Map<string, number>();
+  const byGrade = new Map<number, number[]>();
+  for (const s of students) {
+    if (s.has_result_pdf && s.score !== null && s.score !== undefined && !isNaN(Number(s.score))) {
+      const g = Number(s.grade);
+      if (!byGrade.has(g)) byGrade.set(g, []);
+      byGrade.get(g)!.push(Number(s.score));
+    }
+  }
+  const distinctSortedByGrade = new Map<number, number[]>();
+  for (const [g, scores] of Array.from(byGrade.entries())) {
+    const distinct = Array.from(new Set(scores)).sort((a, b) => b - a);
+    distinctSortedByGrade.set(g, distinct);
+  }
+  for (const s of students) {
+    if (s.has_result_pdf && s.score !== null && s.score !== undefined && !isNaN(Number(s.score))) {
+      const distinct = distinctSortedByGrade.get(Number(s.grade)) || [];
+      const idx = distinct.indexOf(Number(s.score));
+      if (idx >= 0) {
+        rankMap.set(s.student_code, idx + 1);
+      }
+    }
+  }
+  return rankMap;
+}
+
 export async function getStudentByCode(studentCode: string): Promise<StudentRecord | null> {
   const cleanCode = studentCode.trim();
   const pool = getPgPool();
   if (pool && (await ensurePgInitialized(pool))) {
     const res = await pool.query(
-      `SELECT s.*, b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
+      `SELECT s.*,
+              CASE
+                WHEN s.has_result_pdf = true AND s.score IS NOT NULL THEN
+                  1 + (
+                    SELECT COUNT(DISTINCT s2.score::numeric)::int
+                    FROM students s2
+                    WHERE s2.grade = s.grade
+                      AND s2.has_result_pdf = true
+                      AND s2.score IS NOT NULL
+                      AND s2.score::numeric > s.score::numeric
+                  )
+                ELSE NULL
+              END AS grade_rank,
+              b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
               b.name_en AS branch_name_en, b.address AS branch_address
        FROM students s
        LEFT JOIN branches b ON s.branch_id = b.id
@@ -1367,15 +1445,26 @@ export async function getStudentByCode(studentCode: string): Promise<StudentReco
        LIMIT 1`,
       [cleanCode]
     );
-    return res.rows[0] || null;
+    const row = res.rows[0];
+    if (!row) return null;
+    const gRank = row.grade_rank !== null && row.grade_rank !== undefined ? Number(row.grade_rank) : null;
+    return {
+      ...row,
+      grade_rank: gRank,
+      award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
+    };
   }
 
   const store = ensureLocalStore();
   const student = store.students.find((s) => s.student_code === cleanCode);
   if (!student) return null;
+  const rankMap = computeLocalGradeRankMap(store.students);
+  const gRank = rankMap.get(student.student_code) ?? null;
   const branch = store.branches.find((b) => b.id === student.branch_id);
   return {
     ...student,
+    grade_rank: gRank,
+    award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
     branch_name_ro: branch?.name_ro,
     branch_name_ru: branch?.name_ru,
     branch_name_en: branch?.name_en,
@@ -1390,24 +1479,43 @@ export async function getStudentsByEmail(email: string): Promise<StudentRecord[]
   const pool = getPgPool();
   if (pool && (await ensurePgInitialized(pool))) {
     const res = await pool.query(
-      `SELECT s.*, b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
+      `WITH ranked_scores AS (
+         SELECT student_code,
+                DENSE_RANK() OVER (PARTITION BY grade ORDER BY score::numeric DESC)::int AS grade_rank
+         FROM students
+         WHERE has_result_pdf = true AND score IS NOT NULL
+       )
+       SELECT s.*, rs.grade_rank,
+              b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
               b.name_en AS branch_name_en, b.address AS branch_address
        FROM students s
+       LEFT JOIN ranked_scores rs ON rs.student_code = s.student_code
        LEFT JOIN branches b ON s.branch_id = b.id
        WHERE LOWER(TRIM(s.email)) = $1
        ORDER BY s.created_at DESC`,
       [cleanEmail]
     );
-    return res.rows;
+    return res.rows.map((row) => {
+      const gRank = row.grade_rank !== null && row.grade_rank !== undefined ? Number(row.grade_rank) : null;
+      return {
+        ...row,
+        grade_rank: gRank,
+        award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
+      };
+    });
   }
 
   const store = ensureLocalStore();
+  const rankMap = computeLocalGradeRankMap(store.students);
   return store.students
     .filter((s) => s.email.trim().toLowerCase() === cleanEmail)
     .map((s) => {
       const branch = store.branches.find((b) => b.id === s.branch_id);
+      const gRank = rankMap.get(s.student_code) ?? null;
       return {
         ...s,
+        grade_rank: gRank,
+        award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
         branch_name_ro: branch?.name_ro,
         branch_name_ru: branch?.name_ru,
         branch_name_en: branch?.name_en,
@@ -1453,23 +1561,42 @@ export async function getAllStudents(filters?: {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const res = await pool.query(
-      `SELECT s.*, b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
+      `WITH ranked_scores AS (
+         SELECT student_code,
+                DENSE_RANK() OVER (PARTITION BY grade ORDER BY score::numeric DESC)::int AS grade_rank
+         FROM students
+         WHERE has_result_pdf = true AND score IS NOT NULL
+       )
+       SELECT s.*, rs.grade_rank,
+              b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
               b.name_en AS branch_name_en, b.address AS branch_address
        FROM students s
+       LEFT JOIN ranked_scores rs ON rs.student_code = s.student_code
        LEFT JOIN branches b ON s.branch_id = b.id
        ${whereClause}
        ORDER BY s.created_at DESC`,
       values
     );
-    return res.rows;
+    return res.rows.map((row) => {
+      const gRank = row.grade_rank !== null && row.grade_rank !== undefined ? Number(row.grade_rank) : null;
+      return {
+        ...row,
+        grade_rank: gRank,
+        award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
+      };
+    });
   }
 
   const store = ensureLocalStore();
+  const rankMap = computeLocalGradeRankMap(store.students);
   return store.students
     .map((s) => {
       const branch = store.branches.find((b) => b.id === s.branch_id);
+      const gRank = rankMap.get(s.student_code) ?? null;
       return {
         ...s,
+        grade_rank: gRank,
+        award_tier: gRank ? gradeRankToAwardTier(gRank) : 'participation',
         branch_name_ro: branch?.name_ro,
         branch_name_ru: branch?.name_ru,
         branch_name_en: branch?.name_en,

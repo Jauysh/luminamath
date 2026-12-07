@@ -35,6 +35,8 @@ interface StudentLookupResult {
   branch_address?: string;
   has_result_pdf: boolean;
   score?: number | null;
+  grade_rank?: number | null;
+  award_tier?: '1st' | '2nd' | '3rd' | 'mention' | 'participation';
   admissions_gdpr_consent?: boolean;
   admissions_gdpr_consent_at?: string | null;
   result_uploaded_at: string | null;
@@ -376,7 +378,7 @@ function ResultsContent() {
                   {student.has_result_pdf &&
                     student.score !== null &&
                     student.score !== undefined && (
-                      <div className="sm:col-span-2 pt-1">
+                      <div className="sm:col-span-2 pt-1 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm">
                           <Award className="w-4 h-4 text-amber-600" />
                           {locale === 'RU'
@@ -385,6 +387,33 @@ function ResultsContent() {
                             ? `Official Score: ${Number(student.score)} points`
                             : `Punctaj Oficial Obținut: ${Number(student.score)} puncte`}
                         </span>
+                        {student.award_tier && student.award_tier !== 'participation' && (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-950 text-amber-300 border border-indigo-700 font-extrabold text-xs sm:text-sm">
+                            {student.award_tier === '1st'
+                              ? locale === 'RU'
+                                ? `🥇 I Место (${student.grade} класс)`
+                                : locale === 'EN'
+                                ? `🥇 1st Place (Grade ${student.grade})`
+                                : `🥇 Locul I (Clasa a ${student.grade}-a)`
+                              : student.award_tier === '2nd'
+                              ? locale === 'RU'
+                                ? `🥈 II Место (${student.grade} класс)`
+                                : locale === 'EN'
+                                ? `🥈 2nd Place (Grade ${student.grade})`
+                                : `🥈 Locul II (Clasa a ${student.grade}-a)`
+                              : student.award_tier === '3rd'
+                              ? locale === 'RU'
+                                ? `🥉 III Место (${student.grade} класс)`
+                                : locale === 'EN'
+                                ? `🥉 3rd Place (Grade ${student.grade})`
+                                : `🥉 Locul III (Clasa a ${student.grade}-a)`
+                              : locale === 'RU'
+                              ? `🎖️ Похвальная Грамота • Mențiune (${student.grade} класс)`
+                              : locale === 'EN'
+                              ? `🎖️ Honorable Mention • Mențiune (Grade ${student.grade})`
+                              : `🎖️ Mențiune (Clasa a ${student.grade}-a)`}
+                          </span>
+                        )}
                       </div>
                     )}
                 </div>
@@ -421,27 +450,7 @@ function ResultsContent() {
                   </a>
 
                   {student.has_result_pdf && (() => {
-                    const numScore =
-                      student.score !== null && student.score !== undefined
-                        ? Number(student.score)
-                        : null;
-                    const t1 = Number(settings.threshold_1st ?? 95);
-                    const t2 = Number(settings.threshold_2nd ?? 90);
-                    const t3 = Number(settings.threshold_3rd ?? 85);
-                    const tm = Number(settings.threshold_mention ?? 80);
-
-                    const tier =
-                      numScore === null || isNaN(numScore)
-                        ? 'participation'
-                        : numScore >= t1
-                        ? '1st'
-                        : numScore >= t2
-                        ? '2nd'
-                        : numScore >= t3
-                        ? '3rd'
-                        : numScore >= tm
-                        ? 'mention'
-                        : 'participation';
+                    const tier = student.award_tier || 'participation';
 
                     const btnLabel =
                       tier === '1st'
@@ -512,9 +521,8 @@ function ResultsContent() {
           {/* Dynamic GDPR Scholarship & Admissions Opt-In Card for External School Laureates */}
           {student.has_result_pdf &&
             Number(student.school_code ?? 8) === 8 &&
-            student.score !== null &&
-            student.score !== undefined &&
-            Number(student.score) >= Number(settings.threshold_mention ?? 80) && (
+            student.award_tier &&
+            student.award_tier !== 'participation' && (
               <div className="bg-gradient-to-r from-indigo-50 via-amber-50/70 to-emerald-50 rounded-3xl border-2 border-indigo-300 shadow-sm p-6 sm:p-7">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
                   <div className="space-y-2 flex-1">
