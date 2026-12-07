@@ -167,6 +167,10 @@ export interface StudentRecord {
   result_email_sent_at?: string | null;
   school_code?: number;
   score?: number | null;
+  portal_synced_at?: string | null;
+  portal_synced_tier?: string | null;
+  admissions_gdpr_consent?: boolean;
+  admissions_gdpr_consent_at?: string | null;
   created_at: string;
 }
 
@@ -351,6 +355,10 @@ async function ensurePgInitialized(pool: Pool): Promise<boolean> {
       ALTER TABLE students ADD COLUMN IF NOT EXISTS result_email_sent BOOLEAN NOT NULL DEFAULT false;
       ALTER TABLE students ADD COLUMN IF NOT EXISTS result_email_sent_at TIMESTAMPTZ;
       ALTER TABLE students ADD COLUMN IF NOT EXISTS score NUMERIC(6,2);
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS portal_synced_at TIMESTAMPTZ;
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS portal_synced_tier VARCHAR(20);
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS admissions_gdpr_consent BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS admissions_gdpr_consent_at TIMESTAMPTZ;
 
       UPDATE students
       SET access_pin = LPAD(FLOOR(100000 + RANDOM() * 899999)::int::text, 6, '0')
@@ -1754,4 +1762,53 @@ export async function getStudentResultPdf(
     fileName: `${cleanCode}.pdf`,
     pdfBuffer: fs.readFileSync(pdfPath),
   };
+}
+
+export async function recordStudentAdmissionsConsent(studentCode: string): Promise<boolean> {
+  const cleanCode = studentCode.trim();
+  const pool = getPgPool();
+  if (pool && (await ensurePgInitialized(pool))) {
+    const res = await pool.query(
+      `UPDATE students
+       SET admissions_gdpr_consent = true,
+           admissions_gdpr_consent_at = COALESCE(admissions_gdpr_consent_at, now())
+       WHERE student_code = $1`,
+      [cleanCode]
+    );
+    return (res.rowCount || 0) > 0;
+  }
+
+  const store = ensureLocalStore();
+  const st = store.students.find((s) => s.student_code === cleanCode);
+  if (!st) return false;
+  st.admissions_gdpr_consent = true;
+  st.admissions_gdpr_consent_at = st.admissions_gdpr_consent_at || new Date().toISOString();
+  saveLocalStore(store);
+  return true;
+}
+
+export async function markStudentPortalSynced(
+  studentCode: string,
+  syncedTier: string
+): Promise<void> {
+  const cleanCode = studentCode.trim();
+  const pool = getPgPool();
+  if (pool && (await ensurePgInitialized(pool))) {
+    await pool.query(
+      `UPDATE students
+       SET portal_synced_at = now(),
+           portal_synced_tier = $2
+       WHERE student_code = $1`,
+      [cleanCode, syncedTier]
+    );
+    return;
+  }
+
+  const store = ensureLocalStore();
+  const st = store.students.find((s) => s.student_code === cleanCode);
+  if (st) {
+    st.portal_synced_at = new Date().toISOString();
+    st.portal_synced_tier = syncedTier;
+    saveLocalStore(store);
+  }
 }

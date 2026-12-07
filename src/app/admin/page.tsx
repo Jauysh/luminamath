@@ -74,6 +74,10 @@ interface AdminStudent {
   email_sent?: boolean;
   has_result_pdf: boolean;
   score?: number | null;
+  portal_synced_at?: string | null;
+  portal_synced_tier?: string | null;
+  admissions_gdpr_consent?: boolean;
+  admissions_gdpr_consent_at?: string | null;
   result_uploaded_at: string | null;
   result_email_sent?: boolean;
   result_email_sent_at?: string | null;
@@ -217,6 +221,45 @@ export default function AdminPage() {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  // Post-Olympiad Ecosystem Export state (Orizont Hall of Fame + Admissions GDPR)
+  const [syncingPortal, setSyncingPortal] = useState(false);
+  const [portalSyncReport, setPortalSyncReport] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+
+  const handleSyncOrizontPortal = async () => {
+    setSyncingPortal(true);
+    setPortalSyncReport(null);
+    try {
+      const res = await fetch('/api/admin/export/orizont-portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPortalSyncReport({ type: 'err', text: data.error || 'Sync failed' });
+      } else {
+        const msg =
+          locale === 'RU'
+            ? `Отправлено в Зал Славы (PENDING): ${data.sentCount} • Уже синхронизировано: ${data.skippedAlreadySynced} • Ошибок: ${data.failedCount}`
+            : locale === 'EN'
+            ? `Sent to Hall of Fame (PENDING): ${data.sentCount} • Already synced: ${data.skippedAlreadySynced} • Failed: ${data.failedCount}`
+            : `Trimis în Hall of Fame (PENDING): ${data.sentCount} • Deja sincronizați: ${data.skippedAlreadySynced} • Erori: ${data.failedCount}`;
+        setPortalSyncReport({
+          type: data.failedCount > 0 ? 'err' : 'ok',
+          text: data.errors?.length ? `${msg} (${data.errors.slice(0, 3).join('; ')})` : msg,
+        });
+        fetchAdminData();
+      }
+    } catch (err) {
+      setPortalSyncReport({ type: 'err', text: (err as Error).message });
+    } finally {
+      setSyncingPortal(false);
+    }
+  };
 
   // Sending student emails state
   const [sendingStudentEmail, setSendingStudentEmail] = useState<string | null>(null);
@@ -2880,6 +2923,147 @@ export default function AdminPage() {
                   </div>
                 </form>
               </div>
+
+              {/* POST-OLYMPIAD ECOSYSTEM INTEGRATION (2 OPTIONAL 1-CLICK EXPORTS — DYNAMIC THRESHOLDS) */}
+              {stats.withPdf > 0 && (() => {
+                const liveMentionThreshold = Number(settings.threshold_mention ?? 80);
+                const liveT1 = Number(settings.threshold_1st ?? 95);
+                const liveT2 = Number(settings.threshold_2nd ?? 90);
+                const liveT3 = Number(settings.threshold_3rd ?? 85);
+
+                const computePortalTier = (scVal: number | null | undefined) => {
+                  if (scVal === null || scVal === undefined || isNaN(Number(scVal))) return null;
+                  const n = Number(scVal);
+                  if (n >= liveT1) return 'GOLD';
+                  if (n >= liveT2) return 'SILVER';
+                  if (n >= liveT3) return 'BRONZE';
+                  if (n >= liveMentionThreshold) return 'HONORABLE';
+                  return null;
+                };
+
+                const orizontWinners = allStudents.filter((s) => {
+                  const sc = Number(s.school_code);
+                  return sc >= 1 && sc <= 7 && s.has_result_pdf && computePortalTier(s.score) !== null;
+                });
+                const orizontPending = orizontWinners.filter((s) => {
+                  const pt = computePortalTier(s.score);
+                  return !s.portal_synced_at || s.portal_synced_tier !== pt;
+                });
+
+                const externalWinners = allStudents.filter(
+                  (s) =>
+                    Number(s.school_code ?? 8) === 8 &&
+                    s.has_result_pdf &&
+                    computePortalTier(s.score) !== null
+                );
+                const externalConsented = externalWinners.filter((s) =>
+                  Boolean(s.admissions_gdpr_consent)
+                );
+
+                return (
+                  <div className="mt-6 pt-6 border-t border-slate-200 space-y-4">
+                    <div>
+                      <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <ExternalLink className="w-4 h-4 text-indigo-600" />
+                        {locale === 'RU'
+                          ? '🏛️ Интеграция с экосистемой Orizont (Опциональный экспорт призёров)'
+                          : locale === 'EN'
+                          ? '🏛️ Orizont Ecosystem Integration (Optional 1-Click Laureate Exports)'
+                          : '🏛️ Integrare Ecosistem Orizont (Export Opțional 1-Click Laureați)'}
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        {locale === 'RU'
+                          ? `Списки пересчитываются автоматически по сохранённому порогу призовых мест (сейчас ≥ ${liveMentionThreshold} баллов). Если вы измените пороги баллов выше и сохраните, оба экспорта автоматически обновятся.`
+                          : locale === 'EN'
+                          ? `Counts recalculate dynamically from the saved score thresholds (currently ≥ ${liveMentionThreshold} pts). If you adjust and save the thresholds above, both exports update automatically.`
+                          : `Listele se recalculează dinamic pe baza pragurilor salvate mai sus (acum ≥ ${liveMentionThreshold} p.). Dacă modificați și salvați pragurile, ambele exporturi se adaptează automat.`}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Button 1: Orizont Hall of Fame */}
+                      <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-extrabold uppercase text-indigo-900">
+                            {locale === 'RU'
+                              ? '1. Призёры филиалов «Orizont» → Зал Славы'
+                              : locale === 'EN'
+                              ? '1. Orizont Branch Laureates → Hall of Fame'
+                              : '1. Laureați Filiale „Orizont” → Hall of Fame'}
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-1">
+                            {locale === 'RU'
+                              ? `Всего призёров Orizont (01–07): ${orizontWinners.length} • Ожидают отправки/обновления: ${orizontPending.length} (статус PENDING для модерации директором).`
+                              : locale === 'EN'
+                              ? `Eligible Orizont laureates (01–07): ${orizontWinners.length} • Pending sync/tier update: ${orizontPending.length} (lands as PENDING for branch moderation).`
+                              : `Total laureați Orizont (01–07): ${orizontWinners.length} • Nesincronizați / actualizați: ${orizontPending.length} (moderați ulterior ca PENDING).`}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={syncingPortal || orizontPending.length === 0}
+                          onClick={handleSyncOrizontPortal}
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white font-extrabold text-xs shadow-sm transition-all"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          {syncingPortal
+                            ? '...'
+                            : locale === 'RU'
+                            ? `Отправить призёров Orizont в Зал Славы (${orizontPending.length})`
+                            : locale === 'EN'
+                            ? `Send Orizont Laureates to Hall of Fame (${orizontPending.length})`
+                            : `Trimite Laureații Orizont în Hall of Fame (${orizontPending.length})`}
+                        </button>
+                      </div>
+
+                      {/* Button 2: External Talents Admissions GDPR Export */}
+                      <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-extrabold uppercase text-emerald-950">
+                            {locale === 'RU'
+                              ? '2. Внешние таланты → Приёмная комиссия (GDPR)'
+                              : locale === 'EN'
+                              ? '2. External Top Talents → Admissions Committee (GDPR)'
+                              : '2. Talente Externe → Comisia de Admitere (GDPR)'}
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-1">
+                            {locale === 'RU'
+                              ? `Внешних призёров (код 08): ${externalWinners.length} • Дали согласие GDPR на странице результатов: ${externalConsented.length}.`
+                              : locale === 'EN'
+                              ? `External school laureates (code 08): ${externalWinners.length} • Confirmed GDPR opt-in on Results page: ${externalConsented.length}.`
+                              : `Laureați școli externe (cod 08): ${externalWinners.length} • Cu acord GDPR confirmat pe pagina Rezultate: ${externalConsented.length}.`}
+                          </p>
+                        </div>
+
+                        <a
+                          href="/api/admin/export/admissions-talents"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          {locale === 'RU'
+                            ? `Экспорт для Приёмной комиссии CSV (${externalConsented.length})`
+                            : locale === 'EN'
+                            ? `Export External Talents GDPR CSV (${externalConsented.length})`
+                            : `Exportă Talente Externe GDPR CSV (${externalConsented.length})`}
+                        </a>
+                      </div>
+                    </div>
+
+                    {portalSyncReport && (
+                      <div
+                        className={`p-3.5 rounded-xl text-xs font-bold ${
+                          portalSyncReport.type === 'ok'
+                            ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                            : 'bg-rose-50 border border-rose-200 text-rose-800'
+                        }`}
+                      >
+                        {portalSyncReport.text}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           )}
 

@@ -25,6 +25,7 @@ interface StudentLookupResult {
   last_name: string;
   grade: number;
   school: string;
+  school_code?: number;
   teacher_name: string;
   exam_language: string;
   branch_code: number;
@@ -34,6 +35,8 @@ interface StudentLookupResult {
   branch_address?: string;
   has_result_pdf: boolean;
   score?: number | null;
+  admissions_gdpr_consent?: boolean;
+  admissions_gdpr_consent_at?: string | null;
   result_uploaded_at: string | null;
 }
 
@@ -48,6 +51,35 @@ function ResultsContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [student, setStudent] = useState<StudentLookupResult | null>(null);
+  const [consentSubmitting, setConsentSubmitting] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
+
+  const handleAdmissionsConsent = async () => {
+    if (!student) return;
+    setConsentSubmitting(true);
+    setConsentError(null);
+    try {
+      const res = await fetch(`/api/results/${encodeURIComponent(student.student_code)}/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: student.access_pin || accessPin }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setConsentError(data.error || 'Error');
+      } else {
+        setStudent({
+          ...student,
+          admissions_gdpr_consent: true,
+          admissions_gdpr_consent_at: new Date().toISOString(),
+        });
+      }
+    } catch {
+      setConsentError('Network error');
+    } finally {
+      setConsentSubmitting(false);
+    }
+  };
 
   // Self-service ID / PIN email recovery state
   const [showRecover, setShowRecover] = useState(false);
@@ -476,6 +508,78 @@ function ResultsContent() {
               </div>
             </div>
           </div>
+
+          {/* Dynamic GDPR Scholarship & Admissions Opt-In Card for External School Laureates */}
+          {student.has_result_pdf &&
+            Number(student.school_code ?? 8) === 8 &&
+            student.score !== null &&
+            student.score !== undefined &&
+            Number(student.score) >= Number(settings.threshold_mention ?? 80) && (
+              <div className="bg-gradient-to-r from-indigo-50 via-amber-50/70 to-emerald-50 rounded-3xl border-2 border-indigo-300 shadow-sm p-6 sm:p-7">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                  <div className="space-y-2 flex-1">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-700 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                      <Award className="w-3.5 h-3.5 text-amber-300" />
+                      {locale === 'RU'
+                        ? 'Программа грантов и приёма IPLT «Orizont»'
+                        : locale === 'EN'
+                        ? 'IPLT "Orizont" Scholarship & Admissions Program'
+                        : 'Programul de Burse & Admitere IPLT „Orizont”'}
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                      {locale === 'RU'
+                        ? 'Поздравляем с высоким результатом на олимпиаде LuminaMath!'
+                        : locale === 'EN'
+                        ? 'Congratulations on your outstanding LuminaMath achievement!'
+                        : 'Felicitări pentru rezultatul remarcabil la LuminaMath Moldova!'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {locale === 'RU'
+                        ? 'Приёмная комиссия лицея IPLT «Orizont» предлагает лучшим призёрам из школ Молдовы персональные гранты и льготы на обучение. Подтвердите добровольное согласие (GDPR), если хотите, чтобы комиссия связалась с вами по контактным данным регистрации.'
+                        : locale === 'EN'
+                        ? 'The IPLT "Orizont" Admissions Committee offers academic scholarships and tuition grants to top laureates from external schools. Provide your optional GDPR consent below if you would like to receive a personalized scholarship invitation.'
+                        : 'Comisia de Admitere a Liceului Teoretic „Orizont” oferă burse de studiu și facilități speciale laureaților de top din școlile Republicii Moldova. Exprimați-vă acordul voluntar (GDPR) dacă doriți să fiți contactați cu o ofertă educațională personalizată.'}
+                    </p>
+                    {consentError && (
+                      <p className="text-xs font-bold text-rose-700">{consentError}</p>
+                    )}
+                  </div>
+
+                  <div className="shrink-0">
+                    {student.admissions_gdpr_consent ? (
+                      <div className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold text-xs sm:text-sm">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+                        <span>
+                          {locale === 'RU'
+                            ? 'Согласие сохранено — спасибо!'
+                            : locale === 'EN'
+                            ? 'Consent recorded — thank you!'
+                            : 'Acordul a fost înregistrat — vă mulțumim!'}
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={consentSubmitting}
+                        onClick={handleAdmissionsConsent}
+                        className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>
+                          {consentSubmitting
+                            ? '...'
+                            : locale === 'RU'
+                            ? 'Да, согласен(на) получить предложение гранта'
+                            : locale === 'EN'
+                            ? 'Yes, I consent to receive a scholarship offer'
+                            : 'Da, sunt de acord să primesc oferta de bursă'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
           {/* PDF Report Card Viewer */}
           {student.has_result_pdf ? (
