@@ -1,5 +1,5 @@
 import zlib from 'zlib';
-import { PDFArray, PDFDocument, PDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFPage, PDFRawStream } from 'pdf-lib';
 
 export interface ExtractedKarnePdf {
   rawId: string;
@@ -99,6 +99,136 @@ function decodePdfStreamObject(streamObj: unknown): string {
   } catch {
     return buf.toString('latin1');
   }
+}
+
+function parseToUnicodeCMap(cmapStr: string): Map<number, string> {
+  const map = new Map<number, string>();
+  const bfCharRegex = /beginbfchar([\s\S]*?)endbfchar/g;
+  let b: RegExpExecArray | null;
+  while ((b = bfCharRegex.exec(cmapStr)) !== null) {
+    const pairRegex = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    let m: RegExpExecArray | null;
+    while ((m = pairRegex.exec(b[1])) !== null) {
+      const src = parseInt(m[1], 16);
+      let str = '';
+      for (let i = 0; i < m[2].length; i += 4) {
+        str += String.fromCharCode(parseInt(m[2].slice(i, i + 4), 16));
+      }
+      map.set(src, str);
+    }
+  }
+
+  const bfRangeRegex = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((b = bfRangeRegex.exec(cmapStr)) !== null) {
+    const rangeRegex = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    let m: RegExpExecArray | null;
+    while ((m = rangeRegex.exec(b[1])) !== null) {
+      const start = parseInt(m[1], 16);
+      const end = parseInt(m[2], 16);
+      let dst = parseInt(m[3], 16);
+      for (let c = start; c <= end; c++) {
+        map.set(c, String.fromCharCode(dst++));
+      }
+    }
+  }
+
+  return map;
+}
+
+function unescapePdfLiteralBytes(lit: string): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < lit.length; i++) {
+    if (lit.charCodeAt(i) === 92) {
+      i++;
+      const ch = lit[i];
+      if (ch === 'n') out.push(10);
+      else if (ch === 'r') out.push(13);
+      else if (ch === 't') out.push(9);
+      else if (ch === 'b') out.push(8);
+      else if (ch === 'f') out.push(12);
+      else if (ch >= '0' && ch <= '7') {
+        let oct = ch;
+        if (lit[i + 1] >= '0' && lit[i + 1] <= '7') oct += lit[++i];
+        if (lit[i + 1] >= '0' && lit[i + 1] <= '7') oct += lit[++i];
+        out.push(parseInt(oct, 8));
+      } else if (ch !== undefined) {
+        out.push(ch.charCodeAt(0));
+      }
+    } else {
+      out.push(lit.charCodeAt(i));
+    }
+  }
+  return out;
+}
+
+function extractPageTokensAndStream(
+  srcDoc: PDFDocument,
+  page: PDFPage
+): { tokens: string[]; rawStreamText: string } {
+  const res = page.node.Resources();
+  const fontRef = res ? res.get(PDFName.of('Font')) : undefined;
+  const fontDict = fontRef ? srcDoc.context.lookup(fontRef) : undefined;
+  const fontMaps = new Map<string, Map<number, string>>();
+
+  if (fontDict instanceof PDFDict) {
+    for (const [k, v] of fontDict.entries()) {
+      const fName = k.asString().replace(/^\//, '');
+      const fObj = srcDoc.context.lookup(v);
+      const tu = fObj instanceof PDFDict ? fObj.get(PDFName.of('ToUnicode')) : undefined;
+      if (tu) {
+        const cmapText = decodePdfStreamObject(srcDoc.context.lookup(tu));
+        const parsed = parseToUnicodeCMap(cmapText);
+        if (parsed.size > 0) {
+          fontMaps.set(fName, parsed);
+        }
+      }
+    }
+  }
+
+  const contents = page.node.Contents();
+  let rawStreamText = '';
+  if (contents instanceof PDFArray) {
+    for (let i = 0; i < contents.size(); i++) {
+      rawStreamText += '\n' + decodePdfStreamObject(srcDoc.context.lookup(contents.get(i)));
+    }
+  } else if (contents) {
+    rawStreamText = decodePdfStreamObject(srcDoc.context.lookup(contents));
+  }
+
+  if (fontMaps.size === 0) {
+    return { tokens: extractTextTokensFromStream(rawStreamText), rawStreamText };
+  }
+
+  let curFont: string | null = null;
+  const tokens: string[] = [];
+  const applyMap = (bytes: number[]) => {
+    const cmap = curFont ? fontMaps.get(curFont) : undefined;
+    if (!cmap || cmap.size === 0) {
+      return bytes.map((b) => String.fromCharCode(b)).join('');
+    }
+    return bytes.map((b) => cmap.get(b) ?? String.fromCharCode(b)).join('');
+  };
+
+  const opRegex =
+    /\/([A-Za-z0-9_+]+)\s+[\d.]+\s+Tf|\[([\s\S]*?)\]\s*TJ|\(((?:\\.|[^\\()])*)\)\s*Tj/g;
+  let m: RegExpExecArray | null;
+  while ((m = opRegex.exec(rawStreamText)) !== null) {
+    if (m[1]) {
+      curFont = m[1];
+    } else if (m[2] !== undefined) {
+      let piece = '';
+      const partRegex = /\(((?:\\.|[^\\()])*)\)/g;
+      let pm: RegExpExecArray | null;
+      while ((pm = partRegex.exec(m[2])) !== null) {
+        piece += applyMap(unescapePdfLiteralBytes(pm[1]));
+      }
+      tokens.push(piece);
+    } else if (m[3] !== undefined) {
+      tokens.push(applyMap(unescapePdfLiteralBytes(m[3])));
+    }
+  }
+
+  return { tokens, rawStreamText };
 }
 
 function extractTextTokensFromStream(streamText: string): string[] {
@@ -230,19 +360,7 @@ export async function extractKarnesFromPdfBuffer(
   // preserve the original PDF buffer intact and use the filename ID (plus any internal PDF ID as backup candidate).
   if (filenameInfo && pages.length === 1) {
     const page = pages[0];
-    const contents = page.node.Contents();
-    let pageStreamText = '';
-    if (contents instanceof PDFArray) {
-      for (let i = 0; i < contents.size(); i++) {
-        const ref = contents.get(i);
-        const streamObj = srcDoc.context.lookup(ref);
-        pageStreamText += '\n' + decodePdfStreamObject(streamObj);
-      }
-    } else if (contents) {
-      const streamObj = srcDoc.context.lookup(contents);
-      pageStreamText = decodePdfStreamObject(streamObj);
-    }
-    const tokens = extractTextTokensFromStream(pageStreamText);
+    const { tokens, rawStreamText: pageStreamText } = extractPageTokensAndStream(srcDoc, page);
     const cards = parseCardsFromTokens(tokens);
 
     const candidateSet = new Set<string>(filenameInfo.candidateIds);
@@ -268,21 +386,7 @@ export async function extractKarnesFromPdfBuffer(
   // 2) Otherwise, parse multi-page / 2-cards-per-page class PDFs (e.g. "6_KLASS_GENEL.pdf")
   for (let pIdx = 0; pIdx < pages.length; pIdx++) {
     const page = pages[pIdx];
-    const contents = page.node.Contents();
-    let pageStreamText = '';
-
-    if (contents instanceof PDFArray) {
-      for (let i = 0; i < contents.size(); i++) {
-        const ref = contents.get(i);
-        const streamObj = srcDoc.context.lookup(ref);
-        pageStreamText += '\n' + decodePdfStreamObject(streamObj);
-      }
-    } else if (contents) {
-      const streamObj = srcDoc.context.lookup(contents);
-      pageStreamText = decodePdfStreamObject(streamObj);
-    }
-
-    const tokens = extractTextTokensFromStream(pageStreamText);
+    const { tokens, rawStreamText: pageStreamText } = extractPageTokensAndStream(srcDoc, page);
     const cards = parseCardsFromTokens(tokens);
     const { width, height } = page.getSize();
     const midY = height / 2 + 10; // ~431pt on A4 (841.98pt)
