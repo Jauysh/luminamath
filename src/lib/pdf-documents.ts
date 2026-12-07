@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFRawStream, rgb, StandardFonts } from 'pdf-lib';
 import { resolveStudentAwardTier, SiteSettingsRecord, StudentRecord } from './db';
 
 let cachedRegularFontBytes: Buffer | null = null;
@@ -1103,4 +1104,116 @@ export async function generateCertificatePdf(
   );
 
   return doc.save();
+}
+
+/**
+ * Seamlessly stamps the student's official full Latin uppercase name ("FIRST LAST")
+ * into the "Name" cell and their official 6-digit ID ("040314") into the "Student Num."
+ * cell of an OMR Sonuc_Belgesi PDF without disturbing surrounding vector borders.
+ */
+export async function stampStudentIdentityOnOmrPdf(
+  pdfBuffer: Buffer,
+  student: Pick<StudentRecord, 'student_code' | 'first_name' | 'last_name'>
+): Promise<Buffer> {
+  try {
+    const doc = await PDFDocument.load(pdfBuffer);
+    if (doc.getPageCount() === 0) return pdfBuffer;
+    const page = doc.getPages()[0];
+
+    // Inspect page content stream to confirm OMR report-card geometry & exact Y anchors
+    const contents = page.node.Contents();
+    const decodeRef = (ref: unknown): string => {
+      const obj = doc.context.lookup(ref as never);
+      if (obj instanceof PDFRawStream) {
+        try {
+          return zlib.inflateSync(Buffer.from(obj.contents)).toString('latin1');
+        } catch {
+          return Buffer.from(obj.contents).toString('latin1');
+        }
+      }
+      return '';
+    };
+
+    let streamText = '';
+    if (contents instanceof PDFArray) {
+      for (let i = 0; i < contents.size(); i++) {
+        streamText += '\n' + decodeRef(contents.get(i));
+      }
+    } else if (contents) {
+      streamText = decodeRef(contents);
+    }
+
+    const cmMatch = streamText.match(/1 0 0 1 0 (\d+(?:\.\d+)?) cm/);
+    const tmMatch = streamText.match(/1 0 0 1 90 (-\d+(?:\.\d+)?) Tm/);
+    if (!cmMatch || !tmMatch) {
+      // Not a standard OMR Sonuc_Belgesi sheet — return untouched
+      return pdfBuffer;
+    }
+
+    const topY = Number(cmMatch[1]);
+    const nameRelY = Number(tmMatch[1]);
+    if (isNaN(topY) || isNaN(nameRelY)) return pdfBuffer;
+
+    const nameBaselineY = topY + nameRelY; // e.g. 841.95 - 76.95 = 765.00
+    const idBaselineY = nameBaselineY - 13.5; // e.g. 765.00 - 13.50 = 751.50
+
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+
+    const fullLatinName = toPdfSafeText(
+      transliterateCyrillicToLatin(`${student.first_name} ${student.last_name}`)
+    )
+      .toUpperCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    const officialCode = toPdfSafeText(student.student_code).trim();
+
+    // Mask strictly inside cell borders (x: 87.5..225.5 with 1pt stroke -> safe interior 88.4..224.6)
+    // Row 1 borders: topY-68.75 (773.20) to topY-82.25 (759.70) -> safe interior y: nameBaselineY-4.3..+7.3
+    // Row 2 borders: topY-82.25 (759.70) to topY-95.75 (746.20) -> safe interior y: idBaselineY-4.3..+7.3
+    page.drawRectangle({
+      x: 88.4,
+      y: nameBaselineY - 4.3,
+      width: 136.2,
+      height: 11.6,
+      color: rgb(1, 1, 1),
+    });
+    page.drawRectangle({
+      x: 88.4,
+      y: idBaselineY - 4.3,
+      width: 136.2,
+      height: 11.6,
+      color: rgb(1, 1, 1),
+    });
+
+    if (fullLatinName) {
+      let nameFontSize = 7.15;
+      const maxWidth = 132.5;
+      while (nameFontSize > 5.4 && font.widthOfTextAtSize(fullLatinName, nameFontSize) > maxWidth) {
+        nameFontSize -= 0.25;
+      }
+      page.drawText(fullLatinName, {
+        x: 90,
+        y: nameBaselineY,
+        size: nameFontSize,
+        font,
+        color: rgb(0, 0, 0),
+      });
+    }
+
+    if (officialCode) {
+      page.drawText(officialCode, {
+        x: 90,
+        y: idBaselineY,
+        size: 7.15,
+        font,
+        color: rgb(0, 0, 0),
+      });
+    }
+
+    const modifiedBytes = await doc.save();
+    return Buffer.from(modifiedBytes);
+  } catch (err) {
+    console.error('[stampStudentIdentityOnOmrPdf] Fallback to raw PDF:', err);
+    return pdfBuffer;
+  }
 }

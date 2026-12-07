@@ -12,6 +12,7 @@ import {
   getStudentResultPdf,
   isEmailAuthorizedAdmin,
 } from '@/lib/db';
+import { stampStudentIdentityOnOmrPdf } from '@/lib/pdf-documents';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,18 +67,20 @@ export async function GET(
       );
     }
 
+    const stampedPdfBuffer = await stampStudentIdentityOnOmrPdf(result.pdfBuffer, student);
+
     const isDownload = req.nextUrl.searchParams.get('download') === '1';
     const disposition = isDownload
       ? `attachment; filename="LuminaMath_Result_${code}.pdf"`
       : `inline; filename="LuminaMath_Result_${code}.pdf"`;
 
-    return new NextResponse(new Uint8Array(result.pdfBuffer), {
+    return new NextResponse(new Uint8Array(stampedPdfBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': disposition,
-        'Content-Length': String(result.pdfBuffer.length),
-        'Cache-Control': 'private, max-age=300',
+        'Content-Length': String(stampedPdfBuffer.length),
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch (error) {

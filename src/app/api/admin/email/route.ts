@@ -16,6 +16,7 @@ import {
   sendResultPdfEmail,
   sendTestSmtpEmail,
 } from '@/lib/email';
+import { stampStudentIdentityOnOmrPdf } from '@/lib/pdf-documents';
 
 export const dynamic = 'force-dynamic';
 
@@ -203,6 +204,8 @@ export async function POST(req: NextRequest) {
           ? student.branch_name_en || student.branch_name_ro
           : student.branch_name_ro;
 
+      const stampedPdf = await stampStudentIdentityOnOmrPdf(pdfRecord.pdfBuffer, student);
+
       const res = await sendResultPdfEmail({
         to: student.email,
         studentCode: student.student_code,
@@ -215,7 +218,7 @@ export async function POST(req: NextRequest) {
         examLanguage: student.exam_language,
         branchName: branchNameForLang || `Filiala #${student.branch_code}`,
         resultsUrl: `${origin}/results?id=${student.student_code}&pin=${student.access_pin}`,
-        pdfBuffer: pdfRecord.pdfBuffer,
+        pdfBuffer: stampedPdf,
       });
 
       if (!res.sent) {
@@ -288,6 +291,8 @@ export async function POST(req: NextRequest) {
             ? student.branch_name_en || student.branch_name_ro
             : student.branch_name_ro;
 
+        const stampedPdf = await stampStudentIdentityOnOmrPdf(pdfRecord.pdfBuffer, student);
+
         const res = await sendResultPdfEmail({
           to: student.email,
           studentCode: student.student_code,
@@ -300,7 +305,7 @@ export async function POST(req: NextRequest) {
           examLanguage: student.exam_language,
           branchName: branchNameForLang || `Filiala #${student.branch_code}`,
           resultsUrl: `${origin}/results?id=${student.student_code}&pin=${student.access_pin}`,
-          pdfBuffer: pdfRecord.pdfBuffer,
+          pdfBuffer: stampedPdf,
         });
 
         if (res.sent) {
