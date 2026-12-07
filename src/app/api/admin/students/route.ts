@@ -384,9 +384,9 @@ export async function PUT(req: NextRequest) {
     }
 
     const numGrade = Number(grade);
-    if (isNaN(numGrade) || numGrade < 3 || numGrade > 8) {
+    if (isNaN(numGrade) || numGrade < 3 || numGrade > 12) {
       return NextResponse.json(
-        { error: 'Clasa trebuie să fie între 3 și 8' },
+        { error: 'Clasa trebuie să fie între 3 și 12' },
         { status: 400 }
       );
     }

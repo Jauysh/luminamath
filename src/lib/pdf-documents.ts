@@ -833,6 +833,10 @@ export async function generateCertificatePdf(
     6: 'VI-a',
     7: 'VII-a',
     8: 'VIII-a',
+    9: 'IX-a',
+    10: 'X-a',
+    11: 'XI-a',
+    12: 'XII-a',
   };
   const gradeLabelTop =
     lang === 'RU' ? 'КЛАСС' : lang === 'EN' ? 'GRADE LEVEL' : 'CLASA';

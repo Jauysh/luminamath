@@ -1396,8 +1396,15 @@ function computeLocalGradeRankMap(students: StudentRecord[]): Map<string, number
   const rankMap = new Map<string, number>();
   const byGrade = new Map<number, number[]>();
   for (const s of students) {
-    if (s.has_result_pdf && s.score !== null && s.score !== undefined && !isNaN(Number(s.score))) {
-      const g = Number(s.grade);
+    const g = Number(s.grade);
+    if (
+      g >= 3 &&
+      g <= 8 &&
+      s.has_result_pdf &&
+      s.score !== null &&
+      s.score !== undefined &&
+      !isNaN(Number(s.score))
+    ) {
       if (!byGrade.has(g)) byGrade.set(g, []);
       byGrade.get(g)!.push(Number(s.score));
     }
@@ -1408,8 +1415,16 @@ function computeLocalGradeRankMap(students: StudentRecord[]): Map<string, number
     distinctSortedByGrade.set(g, distinct);
   }
   for (const s of students) {
-    if (s.has_result_pdf && s.score !== null && s.score !== undefined && !isNaN(Number(s.score))) {
-      const distinct = distinctSortedByGrade.get(Number(s.grade)) || [];
+    const g = Number(s.grade);
+    if (
+      g >= 3 &&
+      g <= 8 &&
+      s.has_result_pdf &&
+      s.score !== null &&
+      s.score !== undefined &&
+      !isNaN(Number(s.score))
+    ) {
+      const distinct = distinctSortedByGrade.get(g) || [];
       const idx = distinct.indexOf(Number(s.score));
       if (idx >= 0) {
         rankMap.set(s.student_code, idx + 1);
@@ -1426,7 +1441,7 @@ export async function getStudentByCode(studentCode: string): Promise<StudentReco
     const res = await pool.query(
       `SELECT s.*,
               CASE
-                WHEN s.has_result_pdf = true AND s.score IS NOT NULL THEN
+                WHEN s.has_result_pdf = true AND s.score IS NOT NULL AND s.grade BETWEEN 3 AND 8 THEN
                   1 + (
                     SELECT COUNT(DISTINCT s2.score::numeric)::int
                     FROM students s2
@@ -1483,7 +1498,7 @@ export async function getStudentsByEmail(email: string): Promise<StudentRecord[]
          SELECT student_code,
                 DENSE_RANK() OVER (PARTITION BY grade ORDER BY score::numeric DESC)::int AS grade_rank
          FROM students
-         WHERE has_result_pdf = true AND score IS NOT NULL
+         WHERE has_result_pdf = true AND score IS NOT NULL AND grade BETWEEN 3 AND 8
        )
        SELECT s.*, rs.grade_rank,
               b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,
@@ -1565,7 +1580,7 @@ export async function getAllStudents(filters?: {
          SELECT student_code,
                 DENSE_RANK() OVER (PARTITION BY grade ORDER BY score::numeric DESC)::int AS grade_rank
          FROM students
-         WHERE has_result_pdf = true AND score IS NOT NULL
+         WHERE has_result_pdf = true AND score IS NOT NULL AND grade BETWEEN 3 AND 8
        )
        SELECT s.*, rs.grade_rank,
               b.name_ro AS branch_name_ro, b.name_ru AS branch_name_ru,

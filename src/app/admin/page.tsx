@@ -3149,11 +3149,13 @@ export default function AdminPage() {
                   className="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold"
                 >
                   <option value="">{t.admin.allGradesFilter}</option>
-                  {GRADES.map((g) => (
-                    <option key={g} value={g}>
-                      {t.register.gradeLabel} {g}
-                    </option>
-                  ))}
+                  {[...GRADES, ...(allStudents.some((s) => Number(s.grade) === 9) ? [9] : [])].map(
+                    (g) => (
+                      <option key={g} value={g}>
+                        {t.register.gradeLabel} {g}
+                      </option>
+                    )
+                  )}
                 </select>
 
                 <select
@@ -3553,9 +3555,10 @@ export default function AdminPage() {
                     onChange={(e) => setEditGrade(Number(e.target.value))}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold"
                   >
-                    {GRADES.map((g) => (
+                    {[...GRADES, 9].map((g) => (
                       <option key={g} value={g}>
                         {t.register.gradeLabel} {g}
+                        {g > 8 ? ' (Hors Concours)' : ''}
                       </option>
                     ))}
                   </select>
@@ -3706,6 +3709,9 @@ export default function AdminPage() {
                         return '🏅 Certificat de Participare (fără punctaj specificat)';
                       }
                       const targetGrade = Number(editGrade || editingStudent?.grade || 0);
+                      if (targetGrade < 3 || targetGrade > 8) {
+                        return `🏅 Hors Concours (Grade ${targetGrade}) • Certificat de Participare`;
+                      }
                       const higherDistinctScores = new Set(
                         allStudents
                           .filter(
